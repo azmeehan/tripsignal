@@ -16,6 +16,10 @@ MAX_RESPONSE = 500_000_000
 class KeyRejected(Exception):
     """TfNSW refused the API key."""
 
+    def __init__(self, feed: str, status: int):
+        super().__init__(f"{feed}: HTTP {status}")
+        self.status = status
+
 
 @dataclass
 class Result:
@@ -120,7 +124,7 @@ def fetch(cfg: Config, feed: Feed) -> Result:
                              and ("limit" in detail.lower() or "quota" in detail.lower())):
             return Result(e.code, error="rate limit or daily quota reached")
         if e.code in (401, 403):
-            raise KeyRejected(f"{feed.name}: HTTP {e.code}") from None
+            raise KeyRejected(feed.name, e.code) from None
         return Result(e.code, error=f"HTTP {e.code}")
     except (OSError, http.client.HTTPException) as e:
         reason = getattr(e, "reason", e)

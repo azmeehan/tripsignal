@@ -1,0 +1,33 @@
+# Which services TripSignal covers, and how route codes map to lines.
+# Please review the names: they are what travellers will see.
+
+covered_operators = ["SydneyTrains", "SMNW"]
+non_passenger_prefixes = ["RTTA"]      # empty trains and other movements
+
+[lines]
+T1 = "North Shore & Western Line"
+T2 = "Leppington & Inner West Line"
+T3 = "Liverpool & Inner West Line"
+T4 = "Eastern Suburbs & Illawarra Line"
+T5 = "Cumberland Line"
+T6 = "Lidcombe & Bankstown Line"
+T7 = "Olympic Park Line"
+T8 = "Airport & South Line"
+T9 = "Northern Line"
+M1 = "Metro North West & Bankstown Line"
+
+# Not covered. Named so the agent can say so.
+BMT = "Blue Mountains Line"
+CCN = "Central Coast & Newcastle Line"
+HUN = "Hunter Line"
+SCO = "South Coast Line"
+SHL = "Southern Highlands Line"
+
+# Alerts also use codes that are missing from the timetables.
+# Matched on the start of the code, only when the timetable does not have it.
+[route_prefixes]
+"APS_" = "T8"
+"BNK_" = "T3"
+"IWL_" = "T2"
+"SMNW_" = "M1"
+"4T.T.BMT" = "BMT"

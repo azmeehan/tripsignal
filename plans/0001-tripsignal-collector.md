@@ -90,6 +90,7 @@ Commands: `check` (one request per feed), `run` (collect until stopped), `status
 Differences from the approved plan:
 - No third-party packages. A small built-in reader checks each feed's outer structure, timestamp and record count. Reading the details of trips and alerts comes with the next plan.
 - Added `verify`, which reads back random saved files.
+- Changed after the first night: one refusal (HTTP 401) had ended a healthy run. A key that has been working now gets an hour of retries. A key refused from the start still stops the collector at once.
 - At the size limit the collector stops completely, since polling without saving would only use quota. It also stops if the disk has under 1 GB free.
 
 ## Not in this plan

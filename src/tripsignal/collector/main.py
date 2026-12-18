@@ -1,4 +1,4 @@
-"""Commands: check, run, status, verify."""
+"""Commands: check, run, status, verify. Processing adds process, replay and show."""
 import argparse
 import fcntl
 import gzip
@@ -10,11 +10,14 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from tripsignal.processing import main as processing
+
 from .config import Config, ConfigError, Feed, load
-from .fetch import KeyRejected, fetch, read_feed
+from .fetch import KeyRejected, Result, fetch, read_feed
 from .store import StorageFull, Store, read_log
 
 MAX_BACKOFF = 300
+KEY_GRACE = 3600     # keep trying this long when a key that was working is refused
 
 
 def backoff(interval: float, failures: int) -> float:
@@ -36,6 +39,7 @@ class Runner:
         self.cfg, self.store = cfg, store
         self.stop = threading.Event()
         self.reason: str | None = None
+        self.key_worked: float | None = None     # when any feed last accepted the key
 
     def say(self, text: str) -> None:
         print(f"{datetime.now():%H:%M:%S}  {text}", flush=True)
@@ -56,11 +60,18 @@ class Runner:
                 continue
             at = datetime.now(UTC)
             try:
-                res = fetch(self.cfg, feed)
+                try:
+                    res = fetch(self.cfg, feed)
+                    if res.ok:
+                        self.key_worked = time.monotonic()
+                except KeyRejected as e:
+                    # TfNSW can refuse a good key for a while, so one refusal is not proof.
+                    if self.key_worked is None or time.monotonic() - self.key_worked > KEY_GRACE:
+                        return self.halt(f"TfNSW rejected the API key ({e}). "
+                                         "Check .env, then run: ./tripsignal check")
+                    res = Result(e.status, error=f"key refused (HTTP {e.status})")
                 rec = self.store.record(feed, at, res)
                 error = rec["error"]
-            except KeyRejected as e:
-                return self.halt(f"TfNSW rejected the API key ({e}). Check .env, then run: ./tripsignal check")
             except StorageFull:
                 return self.halt("Storage limit reached. Nothing was deleted. Move files out of data/, "
                                  "or raise max_gb in config/feeds.toml.")
@@ -192,12 +203,21 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--service", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("status", help="age, gaps and disk use").add_argument("--hours", type=float, default=24)
     sub.add_parser("verify", help="read back random saved files").add_argument("--sample", type=int, default=100)
+    processing.add_commands(sub)
     a = p.parse_args(argv)
     try:
         cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run"))
     except ConfigError as e:
         print(e, file=sys.stderr)
         return 0 if getattr(a, "service", False) else 2
+    if a.cmd in ("show", "status"):     # allow "./tripsignal show Central | head"
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if a.cmd in ("process", "replay", "show"):
+        try:
+            return processing.run(cfg, a)
+        except ConfigError as e:
+            print(e, file=sys.stderr)
+            return 2
     if a.cmd == "check":
         return cmd_check(cfg)
     if a.cmd == "run":

@@ -236,6 +236,31 @@ def test_rejected_key_stops_everything(project, server):
         assert p.returncode == code and "rejected" in out and KEY not in out
 
 
+def test_working_key_survives_a_brief_refusal(project, server):
+    n = iter(range(10**6))
+    server.routes["/rt"] = lambda: (401, {}, b"") if (i := next(n)) in (3, 4) else (200, {}, feed_bytes(i + 1))
+    cfg = project()
+    p = start(cfg, "run")
+    time.sleep(4)
+    p.send_signal(signal.SIGTERM)
+    out = p.communicate(timeout=10)[0]
+    assert p.returncode == 0 and "key refused (HTTP 401)" in out and "working again" in out
+    recs = list(read_log(cfg.data))
+    assert sum(r["status"] == 401 for r in recs) == 2 and recs[-1]["ok"]
+
+
+def test_working_key_refused_for_too_long_stops(project, server, monkeypatch):
+    from tripsignal.collector import main as main_mod
+    monkeypatch.setattr(main_mod, "KEY_GRACE", 0.5)
+    n = iter(range(10**6))
+    server.routes["/rt"] = lambda: (200, {}, feed_bytes()) if next(n) == 0 else (401, {}, b"")
+    cfg = project()
+    runner = main_mod.Runner(cfg, Store(cfg))
+    threading.Timer(10, runner.stop.set).start()
+    runner.run()
+    assert "rejected" in (runner.reason or "")
+
+
 def test_bad_keys_are_refused_without_showing_them(project, tmp_path):
     project()
     for value in ("", "paste-your-token-here", "abc def", "abc\u2019d"):

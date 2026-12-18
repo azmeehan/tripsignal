@@ -2,7 +2,7 @@
 
 An agent that explains how current disruptions affect a Sydney Trains or Metro trip.
 
-**Status:** the feed collector is built. The agent is not built yet.
+**Status:** the collector and feed processing are built. The agent is not built yet.
 
 ## Set up (macOS)
 
@@ -35,7 +35,26 @@ In a second Terminal window:
 | `./tripsignal status` | Age of the latest data, missed polls, gaps and disk use |
 | `./tripsignal verify` | Whether 100 random saved files can be read |
 
-Data is saved in `data/`, which Git ignores. Collection stops at 10 GB and deletes nothing. Change `max_gb` in `config/feeds.toml` if needed.
+Data is saved in `data/raw/`, which Git ignores. Collection stops at 10 GB and deletes nothing. Change `max_gb` in `config/feeds.toml` if needed.
+
+## Process
+
+With the collector still running, in another Terminal window:
+
+```bash
+./tripsignal process            # catch up, then keep going
+./tripsignal show Parramatta    # alerts and departures, to compare with a departure board
+```
+
+| Command | Does |
+|---|---|
+| `./tripsignal process --once` | Catches up, then stops |
+| `./tripsignal show Central --minutes 20` | Shows a shorter period |
+| `./tripsignal replay --from 2026-12-18T17:00 --to 2026-12-18T19:00` | Rebuilds any period into `data/replay/`, in Sydney time |
+
+Clean data goes to `data/clean/`. Everything outside `data/raw/` and `data/log/` can be rebuilt. Line names and old route codes are in `config/lines.toml`.
+
+NSW Trains services are not covered: Central Coast & Newcastle, Blue Mountains, South Coast, Southern Highlands, Hunter and regional lines.
 
 ## Start at login (optional)
 
@@ -51,6 +70,7 @@ The Mac can still sleep, which leaves gaps in the data.
 | Message | Try |
 |---|---|
 | `key rejected` | Check the token in `.env`, with no spaces or line breaks |
+| `key refused (HTTP 401)` | Nothing, at first; the collector retries for an hour. If it then stops, run `./tripsignal check` |
 | `HTTP 404` | The feed address has changed; update `config/feeds.toml` |
 | `rate limit or daily quota reached` | Wait; the collector slows down by itself |
 | `permission denied: ./tripsignal` | Run `chmod +x tripsignal scripts/*.sh` |

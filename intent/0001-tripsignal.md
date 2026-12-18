@@ -28,7 +28,7 @@ When the data is missing or stale, it says so instead of guessing.
 | Correct on a fixed set of 20 test questions | At least 17 |
 | Answers citing at least one source record and its age | 100% |
 | Invented alerts, routes or times in the test set | 0 |
-| Age of real-time data when queried, in normal running | Under 60 seconds |
+| Age of real-time data when queried, in normal running | Trip updates under 60 seconds; alerts under 3 minutes |
 | Fresh clone to working system | One command, plus API keys |
 
 ## Affected users and systems
