@@ -1,0 +1,13 @@
+[project]
+name = "tripsignal"
+version = "0.1.0"
+description = "Sydney transport disruption agent: feed collector"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
