@@ -6,7 +6,7 @@
 
 **Live times** come from Transport for NSW when the question is asked. Trains that have not started may have only a timetable time. That is not the same as being on time.
 
-**Cancelled trains** may be missing from the departures list. Do not say that nothing is cancelled because none are shown.
+**Cancelled trains** may be missing from the departures list, or still listed with no live time and no warning. Do not say that nothing is cancelled because none are shown.
 
 **Alerts** are stored copies, loaded from time to time. Check how old they are. Read the dates in the text. An alert can start before the disruption it describes, or officially start hours after trackwork has begun.
 

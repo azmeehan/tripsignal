@@ -69,6 +69,40 @@ def test_gaps(project, server, capsys):  # noqa: F811
     assert "LISTED: isCancelled=True; live time absent" in out and "MISSING from 1 departures" in out
 
 
+def test_watch(project, server, capsys):  # noqa: F811
+    from datetime import UTC, datetime, timedelta
+
+    from tripsignal import probe
+    cfg, now = project(), datetime.now(UTC)
+    real = server.routes
+
+    class Routes(dict):
+        def get(self, path, default=None):
+            return real.get(urlsplit(path).path, default)
+    real["/v1/tp/departure_mon"] = (200, {}, json.dumps({"stopEvents": [
+        {"realtimeStatus": ["TRIP_CANCELLED"], "properties": {"RealtimeTripId": "a"}},
+        {"departureTimeEstimated": "x", "properties": {"RealtimeTripId": "b"}}]}).encode())
+    server.routes = Routes()
+    (cfg.data / "clean").mkdir(parents=True)
+
+    def trip(tid, status, minutes):
+        return {"trip_id": tid, "status": status, "line": "T1", "destination": "X", "stops": [
+            {"depart_due": (now + timedelta(minutes=minutes)).isoformat(), "station_id": "200060", "station": "Central"}]}
+    rounds = []
+
+    def wait(_):
+        rounds.append(1)
+        if len(rounds) == 4:
+            raise KeyboardInterrupt
+        (cfg.data / "clean/state.json").write_text(json.dumps({"now": now.isoformat(), "trips": {
+            "1": trip("a", "cancelled", 10), "2": trip("b", "live", 10), "3": trip("c", "cancelled", -10)}}))
+    assert probe.watch(cfg, wait) == 0
+    out = capsys.readouterr().out
+    assert out.count("No fresh data yet") == 1 and out.count("due Central") == 1        # asked once, not every round
+    assert "LISTED: realtimeStatus=TRIP_CANCELLED; live time absent" in out
+    assert "1 of the 1 other departures have live times" in out and "1 cancelled trains checked" in out
+
+
 def test_compare(project, server, capsys):  # noqa: F811
     from datetime import UTC, datetime
 

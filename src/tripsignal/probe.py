@@ -4,6 +4,7 @@ Makes eight requests, prints a summary, and saves the replies in data/probe/.
 """
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -113,6 +114,53 @@ def run(cfg: Config) -> int:
     return 0 if ok and reply else 1
 
 
+def look_up(cfg: Config, trip: dict, stop: dict, at: datetime, now: datetime) -> None:
+    """Show how Trip Planner lists a train that the live feeds say is cancelled."""
+    print(f"\n{trip['line']} to {trip['destination']}, due {stop['station']} {at.astimezone(cfg.tz):%H:%M}"
+          + (" (in the past, so a missing result proves little)" if at < now else ""))
+    reply = depart(cfg, f"Cancelled {trip['trip_id']}", stop["station_id"], at - timedelta(minutes=2))
+    events = (reply or {}).get("stopEvents") or []
+    match = [e for e in events if (e.get("properties") or {}).get("RealtimeTripId") == trip["trip_id"]]
+    if match:
+        e = match[0]
+        fields = ", ".join(sorted(status_fields(e, Counter()))) or "no status shown"
+        others = [x for x in events if x is not e]
+        print(f"      LISTED: {fields}; live time {'given' if e.get('departureTimeEstimated') else 'absent'}")
+        print(f"      {sum(bool(x.get('departureTimeEstimated')) for x in others)} of the {len(others)} other departures have live times")
+    elif reply:
+        print(f"      MISSING from {len(events)} departures")
+
+
+def watch(cfg: Config, wait=time.sleep, every: int = 30, again: int = 600) -> int:
+    """Wait for trains to be cancelled before they leave, and save how Trip Planner lists each one."""
+    print("Watching for cancelled trains that have not left yet. Press Ctrl-C to stop.", flush=True)
+    asked, warned, found = {}, False, set()
+    try:
+        while True:
+            now = datetime.now(UTC)
+            try:
+                state = json.loads((cfg.data / "clean" / "state.json").read_bytes())
+                fresh = now - datetime.fromisoformat(state["now"]) < timedelta(minutes=5)
+            except (OSError, ValueError, KeyError):
+                state, fresh = {}, False
+            if not fresh and not warned:
+                print("No fresh data yet. Check that run and process are both going. Still watching.", flush=True)
+            warned = not fresh
+            for trip in state.get("trips", {}).values() if fresh else ():
+                ahead = [x for x in trip["stops"] if x["depart_due"]
+                         and now < datetime.fromisoformat(x["depart_due"]) < now + timedelta(hours=2)]
+                last = asked.get(trip["trip_id"])
+                if trip["status"] == "cancelled" and ahead and (not last or (now - last).total_seconds() >= again):
+                    asked[trip["trip_id"]] = now
+                    found.add(trip["trip_id"])
+                    look_up(cfg, trip, ahead[0], datetime.fromisoformat(ahead[0]["depart_due"]), now)
+                    sys.stdout.flush()
+            wait(every)
+    except KeyboardInterrupt:
+        print(f"\nStopped. {len(found)} cancelled trains checked. Replies are in data/probe/.")
+    return 0
+
+
 def gaps(cfg: Config, now: datetime | None = None) -> int:
     """Follow-up: how to get alerts, and what happens to a service the live feeds say is cancelled."""
     now = now or datetime.now(UTC)
@@ -149,17 +197,7 @@ def gaps(cfg: Config, now: datetime | None = None) -> int:
     chosen.sort(key=lambda c: c[0], reverse=True)       # upcoming first, then the most recent
     for due, trip, stop in chosen[:8]:
         at = datetime.fromisoformat(due)
-        print(f"\n{trip['line']} to {trip['destination']}, due {stop['station']} {at.astimezone(cfg.tz):%H:%M}"
-              + (" (in the past, so a missing result proves little)" if at < now else ""))
-        reply = depart(cfg, f"Cancelled {trip['trip_id']}", stop["station_id"], at - timedelta(minutes=2))
-        events = (reply or {}).get("stopEvents") or []
-        match = [e for e in events if (e.get("properties") or {}).get("RealtimeTripId") == trip["trip_id"]]
-        if match:
-            e = match[0]
-            fields = ", ".join(sorted(status_fields(e, Counter()))) or "no status shown"
-            print(f"      LISTED: {fields}; live time {'given' if e.get('departureTimeEstimated') else 'absent'}")
-        elif reply:
-            print(f"      MISSING from {len(events)} departures")
+        look_up(cfg, trip, stop, at, now)
     print("\nReplies saved in data/probe/.")
     return 0
 

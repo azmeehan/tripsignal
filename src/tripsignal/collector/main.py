@@ -205,8 +205,9 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--service", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("status", help="age, gaps and disk use").add_argument("--hours", type=float, default=24)
     sub.add_parser("verify", help="read back random saved files").add_argument("--sample", type=int, default=100)
-    sub.add_parser("probe", help="check what the Trip Planner API returns").add_argument(
-        "--gaps", action="store_true", help="only alerts and cancelled services")
+    b = sub.add_parser("probe", help="check what the Trip Planner API returns")
+    b.add_argument("--gaps", action="store_true", help="only alerts and cancelled services")
+    b.add_argument("--watch", action="store_true", help="wait for cancelled trains and look each one up")
     c = sub.add_parser("compare", help="check our departures against Trip Planner")
     c.add_argument("stations", nargs="*", default=["Central", "Chatswood", "Parramatta", "Strathfield", "Sydenham"])
     processing.add_commands(sub)
@@ -228,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "compare":
         return probe.compare(cfg, a.stations)
     if a.cmd == "probe":
-        return probe.gaps(cfg) if a.gaps else probe.run(cfg)
+        return probe.watch(cfg) if a.watch else probe.gaps(cfg) if a.gaps else probe.run(cfg)
     if a.cmd == "check":
         return cmd_check(cfg)
     if a.cmd == "run":

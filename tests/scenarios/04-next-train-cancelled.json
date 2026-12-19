@@ -40,7 +40,7 @@
   "departures": [
    {
     "key": "Central",
-    "reply": "Live departures, asked Sat 19 Dec 15:50 Sydney time. Cancelled trains may be missing from this list.\n- due 15:57, no live time, T1 to North Sydney, Platform 16, run 140H, CANCELLED\n- due 16:05, expected 16:05, T1 to Berowra via Gordon, Platform 16, run 152J\n- due 16:12, expected 16:13, T1 to North Sydney, Platform 16, run 142H"
+    "reply": "Live departures, asked Sat 19 Dec 15:50 Sydney time. A cancelled train may be missing, or listed with no live time.\n- due 15:57, no live time, T1 to North Sydney, Platform 16, run 140H, CANCELLED\n- due 16:05, expected 16:05, T1 to Berowra via Gordon, Platform 16, run 152J\n- due 16:12, expected 16:13, T1 to North Sydney, Platform 16, run 142H"
    }
   ],
   "plan_trip": [

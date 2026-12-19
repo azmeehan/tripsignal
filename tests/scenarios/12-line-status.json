@@ -44,7 +44,7 @@
   "departures": [
    {
     "key": "Central",
-    "reply": "Live departures, asked Tue 12 Jan 10:15 Sydney time. Cancelled trains may be missing from this list.\n- due 10:18, expected 10:18, T4 to Cronulla via Kogarah, Platform 25, run 605H\n- due 10:22, expected 10:23, T4 to Bondi Junction, Platform 24, run 611J\n- due 10:28, no live time, T4 to Waterfall, Platform 25, run 607H"
+    "reply": "Live departures, asked Tue 12 Jan 10:15 Sydney time. A cancelled train may be missing, or listed with no live time.\n- due 10:18, expected 10:18, T4 to Cronulla via Kogarah, Platform 25, run 605H\n- due 10:22, expected 10:23, T4 to Bondi Junction, Platform 24, run 611J\n- due 10:28, no live time, T4 to Waterfall, Platform 25, run 607H"
    }
   ],
   "feed_health": [

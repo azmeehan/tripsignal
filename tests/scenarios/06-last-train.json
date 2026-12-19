@@ -52,7 +52,7 @@
   "departures": [
    {
     "key": "Hornsby",
-    "reply": "Live departures, asked Mon 21 Dec 20:50 Sydney time. Cancelled trains may be missing from this list.\n- due 21:12, expected 21:12, T1 to Central, Platform 1, run 160K"
+    "reply": "Live departures, asked Mon 21 Dec 20:50 Sydney time. A cancelled train may be missing, or listed with no live time.\n- due 21:12, expected 21:12, T1 to Central, Platform 1, run 160K"
    }
   ],
   "feed_health": [

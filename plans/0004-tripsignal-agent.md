@@ -41,7 +41,7 @@ The ES|QL tools already exist as queries in `elastic/queries/`.
 
 ## Cancellations
 
-Not yet proven in Trip Planner. Until `compare` catches some:
+Not yet proven in Trip Planner. On Saturday 19 December, two cancelled trains were looked up hours later. Both were still listed with nothing to mark them, but none of the 80 departures in those two replies had any live data, so old trains prove nothing. `probe --watch` waits for a train to be cancelled before it leaves and looks it up then. Until it catches some:
 - If Trip Planner marks cancelled trains, `departures` shows them.
 - If it drops them, the agent must not say "nothing is cancelled". It says cancelled trains may be missing from the list.
 - If that is not good enough, use the fallback: stream from the Mac while the agent is in use.

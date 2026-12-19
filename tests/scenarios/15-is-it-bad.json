@@ -35,7 +35,7 @@
   "departures": [
    {
     "key": "Central",
-    "reply": "Live departures, asked Sat 19 Dec 15:45 Sydney time. Cancelled trains may be missing from this list.\n- due 15:48, expected 15:49, T1 to Berowra via Gordon, Platform 16, run 150K\n- due 15:52, expected 15:52, T4 to Bondi Junction, Platform 24, run 613J\n- due 15:53, expected 15:53, T8 to Sydenham, Platform 22, run 704S\n- due 15:56, no live time, T1 to Penrith, Platform 18, run 196P"
+    "reply": "Live departures, asked Sat 19 Dec 15:45 Sydney time. A cancelled train may be missing, or listed with no live time.\n- due 15:48, expected 15:49, T1 to Berowra via Gordon, Platform 16, run 150K\n- due 15:52, expected 15:52, T4 to Bondi Junction, Platform 24, run 613J\n- due 15:53, expected 15:53, T8 to Sydenham, Platform 22, run 704S\n- due 15:56, no live time, T1 to Penrith, Platform 18, run 196P"
    }
   ],
   "line_alerts": [

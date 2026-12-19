@@ -36,6 +36,9 @@ def test_departures_reply():
     text = reply("departures", data)
     assert "- due 13:27, expected 13:31, T1 to Berowra via Gordon, Platform 16, run 150H\n" in text
     assert "due 13:40, no live time, T4" in text and text.count("CANCELLED") == 1 and "asked Sat 19 Dec 13:27" in text
+    marked = {"stopEvents": [event("2026-12-19T02:27:00Z", None, realtimeStatus=["MONITORED", "TRIP_CANCELLED"]),
+                             event("2026-12-19T02:40:00Z", None, realtimeStatus=["MONITORED"])]}
+    assert reply("departures", marked).count(", status ") == 1 and "status TRIP_CANCELLED" in reply("departures", marked)
     only = reply("departures", data, line="T4")
     assert only.count("- due") == 1 and "T4" in only
 
@@ -58,6 +61,8 @@ def test_plan_trip_reply():
     assert "Option 1, 1 changes" in text and "Option 2, 0 changes" in text and "walk about 4 min to Town Hall" in text
     assert "leave Parramatta Station, Platform 3 due 13:28, expected 13:29; arrive Central Station, Platform 16 due 13:56, expected 13:56" in text
     assert "due 13:28, no live time" in text
+    skipped = reply("plan_trip", {"journeys": [{"legs": [ride | {"realtimeStatus": ["TRIP_CANCELLED"]}]}]})
+    assert skipped.count("status TRIP_CANCELLED") == 1
 
 
 def test_workflows_follow_elastics_rules():
