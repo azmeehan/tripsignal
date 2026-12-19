@@ -23,6 +23,19 @@ The agent, its tools and Context Engine documents follow in plan 0004.
 
 `./tripsignal probe` checks that last row. **If it shows Trip Planner lacks cancellations or delays, we keep streaming.** This plan works either way.
 
+### First results, 19 December 2026
+
+| Question | Result |
+|---|---|
+| Delays | Yes. Planned and expected times, in under a second |
+| Same trips as our data | Yes. Trip Planner gives the same trip IDs and station IDs as the live feeds |
+| Platform, occupancy | Yes, occupancy for some services |
+| Alerts | Not yet. The alert request came back empty, and the route reply carried none |
+| Cancellations | Not yet seen either way |
+| Reply size | About 63 KB for 40 departures, 261 KB for 5 routes. About half the route reply is stop lists and over a third is map coordinates, so the workflow must trim it |
+
+`./tripsignal probe --gaps` tests the two open questions.
+
 ## What Elastic's documentation confirms
 
 Checked 19 December 2026.

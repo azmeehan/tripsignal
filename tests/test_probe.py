@@ -37,3 +37,33 @@ def test_probe(project, server, capsys, monkeypatch):  # noqa: F811
     real["/v1/tp/add_info"] = (403, {}, b"")
     assert main(["--root", str(cfg.root), "probe"]) == 1
     assert "may need the Trip Planner APIs" in capsys.readouterr().out
+
+
+def test_gaps(project, server, capsys):  # noqa: F811
+    from datetime import UTC, datetime
+
+    from tripsignal import probe
+    cfg, now = project(), datetime(2026, 12, 19, 2, tzinfo=UTC)
+    real = server.routes
+
+    class Routes(dict):
+        def get(self, path, default=None):
+            return real.get(urlsplit(path).path, default)
+    real["/v1/tp/add_info"] = (200, {}, b'{"infos": {"current": [{}, {}], "historic": []}}')
+    real["/v1/tp/departure_mon"] = (200, {}, json.dumps({"stopEvents": [
+        {"isCancelled": True, "properties": {"RealtimeTripId": "a"}}]}).encode())
+    server.routes = Routes()
+    assert probe.gaps(cfg, now) == 1 and "No processed data" in capsys.readouterr().out
+
+    def trip(tid, status, due):
+        return {"trip_id": tid, "status": status, "line": "T1", "destination": "X",
+                "stops": [{"depart_due": due, "station_id": "200060", "station": "Central"}]}
+    state = {"now": "2026-12-19T01:59:30Z", "trips": {
+        "1": trip("a", "cancelled", "2026-12-19T02:10:00Z"), "2": trip("b", "cancelled", "2026-12-19T02:20:00Z"),
+        "3": trip("c", "live", "2026-12-19T02:20:00Z"), "4": trip("d", "cancelled", "2026-12-19T01:00:00Z")}}
+    (cfg.data / "clean").mkdir(parents=True)
+    (cfg.data / "clean/state.json").write_text(json.dumps(state))
+    assert probe.gaps(cfg, now) == 0
+    out = capsys.readouterr().out
+    assert "current: 2, historic: 0" in out and out.count("due Central") == 2
+    assert "LISTED: isCancelled=True; live time absent" in out and "MISSING from 1 departures" in out

@@ -204,7 +204,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--service", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("status", help="age, gaps and disk use").add_argument("--hours", type=float, default=24)
     sub.add_parser("verify", help="read back random saved files").add_argument("--sample", type=int, default=100)
-    sub.add_parser("probe", help="check what the Trip Planner API returns")
+    sub.add_parser("probe", help="check what the Trip Planner API returns").add_argument(
+        "--gaps", action="store_true", help="only alerts and cancelled services")
     processing.add_commands(sub)
     a = p.parse_args(argv)
     try:
@@ -221,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
             print(e, file=sys.stderr)
             return 2
     if a.cmd == "probe":
-        return probe.run(cfg)
+        return probe.gaps(cfg) if a.gaps else probe.run(cfg)
     if a.cmd == "check":
         return cmd_check(cfg)
     if a.cmd == "run":

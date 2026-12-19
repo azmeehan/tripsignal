@@ -8,7 +8,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
 from tripsignal.collector.config import Config
@@ -39,6 +39,16 @@ def call(cfg: Config, name: str, path: str, query: dict) -> dict | None:
     print(f"OK    {name}: {len(body) / 1000:.0f} KB in {time.monotonic() - start:.1f}s")
     time.sleep(0.3)
     return reply
+
+
+def depart(cfg: Config, name: str, stop_id: str, at: datetime | None = None) -> dict | None:
+    when = {}
+    if at:
+        local = at.astimezone(cfg.tz)
+        when = {"depArrMacro": "dep", "itdDate": f"{local:%Y%m%d}", "itdTime": f"{local:%H%M}"}
+    return call(cfg, name, "departure_mon", {
+        "mode": "direct", "type_dm": "stop", "name_dm": stop_id, "departureMonitorMacro": "true",
+        "TfNSWDM": "true", "excludedMeans": "checkbox", **{f"exclMOT_{n}": 1 for n in (4, 5, 7, 9, 11)}, **when})
 
 
 def status_fields(node, found: Counter, path: str = "") -> Counter:
@@ -79,10 +89,7 @@ def run(cfg: Config) -> int:
         best = max(places, key=lambda p: (bool(p.get("isBest")), p.get("matchQuality", 0)))
         found[name] = best["id"]
         print(f"      {best.get('name')} ({best['id']})")
-        reply = call(cfg, f"Departures {name}", "departure_mon", {
-            "mode": "direct", "type_dm": "stop", "name_dm": best["id"], "departureMonitorMacro": "true",
-            "TfNSWDM": "true", "excludedMeans": "checkbox",
-            **{f"exclMOT_{n}": 1 for n in (4, 5, 7, 9, 11)}})
+        reply = depart(cfg, f"Departures {name}", best["id"])
         if reply:
             departures(reply)
         else:
@@ -104,3 +111,52 @@ def run(cfg: Config) -> int:
         print(f"      {len((reply.get('infos') or {}).get('current') or [])} alerts valid today")
     print("\nReplies saved in data/probe/." if ok and reply else "\nSome requests failed. Anything received is in data/probe/.")
     return 0 if ok and reply else 1
+
+
+def gaps(cfg: Config, now: datetime | None = None) -> int:
+    """Follow-up: how to get alerts, and what happens to a service the live feeds say is cancelled."""
+    now = now or datetime.now(UTC)
+    print("Alerts, asked in different ways")
+    today = f"{now.astimezone(cfg.tz):%d-%m-%Y}"
+    for name, query in (("no filter", {}), ("date only", {"filterDateValid": today}),
+                        ("current only", {"filterPublicationStatus": "current"}),
+                        ("trains", {"filterMOTType": 1}), ("trains and date", {"filterMOTType": 1, "filterDateValid": today}),
+                        ("as documented", {"filterDateValid": today, "filterMOTType": 1,
+                                           "filterPublicationStatus": "current", "version": "10.2.1.42"})):
+        infos = (call(cfg, f"Alerts {name}", "add_info", query) or {}).get("infos") or {}
+        print("      " + (", ".join(f"{k}: {len(v)}" for k, v in infos.items() if isinstance(v, (list, dict))) or "none"))
+
+    print("\nCancelled services, according to the live feeds")
+    try:
+        state = json.loads((cfg.data / "clean" / "state.json").read_bytes())
+    except FileNotFoundError:
+        print("No processed data yet. Start ./tripsignal process, wait a minute, and try again.")
+        return 1
+    age = (now - datetime.fromisoformat(state["now"])).total_seconds()
+    print(f"Processed data is {age:.0f} seconds old.")
+    if age > 600:
+        print("That is too old to compare. Check that run and process are both going, then try again.")
+        return 1
+    chosen = []
+    for trip in state["trips"].values():
+        ahead = [x for x in trip["stops"] if x["depart_due"]
+                 and now < datetime.fromisoformat(x["depart_due"]) < now + timedelta(hours=2)]
+        if trip["status"] == "cancelled" and ahead:
+            chosen.append((ahead[0]["depart_due"], trip, ahead[0]))
+    if not chosen:
+        print("None due in the next two hours, so there is nothing to compare. Try again later.")
+        return 0
+    for due, trip, stop in sorted(chosen, key=lambda c: c[0])[:8]:
+        at = datetime.fromisoformat(due)
+        print(f"\n{trip['line']} to {trip['destination']}, due {stop['station']} {at.astimezone(cfg.tz):%H:%M}")
+        reply = depart(cfg, f"Cancelled {trip['trip_id']}", stop["station_id"], at - timedelta(minutes=2))
+        events = (reply or {}).get("stopEvents") or []
+        match = [e for e in events if (e.get("properties") or {}).get("RealtimeTripId") == trip["trip_id"]]
+        if match:
+            e = match[0]
+            fields = ", ".join(sorted(status_fields(e, Counter()))) or "no status shown"
+            print(f"      LISTED: {fields}; live time {'given' if e.get('departureTimeEstimated') else 'absent'}")
+        elif reply:
+            print(f"      MISSING from {len(events)} departures")
+    print("\nReplies saved in data/probe/.")
+    return 0
