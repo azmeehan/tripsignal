@@ -1,0 +1,68 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "trip_id": {
+        "type": "keyword"
+      },
+      "run": {
+        "type": "keyword"
+      },
+      "service_date": {
+        "type": "date"
+      },
+      "mode": {
+        "type": "keyword"
+      },
+      "line": {
+        "type": "keyword"
+      },
+      "route_id": {
+        "type": "keyword"
+      },
+      "route": {
+        "type": "keyword"
+      },
+      "origin": {
+        "type": "keyword"
+      },
+      "destination": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "in_timetable": {
+        "type": "boolean"
+      },
+      "delay_seconds": {
+        "type": "integer"
+      },
+      "max_delay_seconds": {
+        "type": "integer"
+      },
+      "depart_due": {
+        "type": "date"
+      },
+      "arrive_due": {
+        "type": "date"
+      },
+      "stations": {
+        "type": "keyword"
+      },
+      "station_ids": {
+        "type": "keyword"
+      },
+      "stops": {
+        "type": "object",
+        "enabled": false
+      },
+      "unmatched_stops": {
+        "type": "integer"
+      },
+      "feed_time": {
+        "type": "date"
+      }
+    }
+  }
+}

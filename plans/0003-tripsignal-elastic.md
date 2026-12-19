@@ -1,6 +1,6 @@
 # Plan: TripSignal on Elastic, data and setup
 
-Status: draft for review. No code is written until this is approved.
+Status: approved 19 December 2026. Code built and tested against a stand-in. Not yet run against real Elastic.
 Implements step 3 of the build order in `specs/0001-tripsignal.md`.
 Repo: `tripsignal`. Path: `plans/0003-tripsignal-elastic.md`
 
@@ -94,7 +94,7 @@ The project's administrator password is used once, to create the two limited key
 | File | Purpose |
 |---|---|
 | `elastic/indices/*.json` | Mappings |
-| `elastic/queries/*.esql` | Tested queries: `find_stop`, `active_alerts`, `trip_history`, `line_history`, `feed_health` |
+| `elastic/queries/*.json` | Tested queries: `find_stop`, `active_alerts`, `trip_history`, `line_history`, `feed_health` |
 | `src/tripsignal/elastic/cloud.py` | Create, check and delete the project |
 | `src/tripsignal/elastic/load.py` | Batching, retries and progress |
 | `src/tripsignal/elastic/main.py` | Commands |
@@ -135,11 +135,19 @@ Still no third-party packages.
 - All five queries give the same answers as the local data for 3 stations.
 - The reader key cannot write, and the loader key cannot read other indices.
 
+## Build notes
+
+- `compare` on 19 December: all 57 trains with live times on both sides agreed within 2 minutes, 55 of them within 1. Two T4 trains (615J and 609H) were live in Trip Planner and missing from ours. `trace` was added to find out why.
+- Queries are stored as `elastic/queries/*.json`, with their descriptions and parameters, ready to become agent tools. `upcoming_alerts` was added.
+- Alerts are stored once per period, so "in force now" is a simple query.
+- The list of stops in each trip is stored but not searchable. Station names are searchable.
+- `transport-feed-status` has no automatic 30-day deletion. It is too small to matter during a trial.
+- `load --dry-run` checks every document against the mappings without Elastic.
+
 ## Not in this plan
 
 The agent, Trip Planner workflow, Context Engine documents and the 20 test questions.
 
 ## Decision
 
-- [ ] Approved, with live answers on request if `probe` supports it: start Build
-- [ ] Changes needed
+- [x] Approved 19 December 2026, with live answers on request if cancellations prove reliable: start Build

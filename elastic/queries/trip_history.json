@@ -1,0 +1,17 @@
+{
+  "description": "How one train run went on earlier days.",
+  "params": {
+    "run": {
+      "type": "string",
+      "description": "Run code: the part of the trip ID before the first dot",
+      "example": ""
+    }
+  },
+  "query": [
+    "FROM transport-trips",
+    "| WHERE run == ?run",
+    "| KEEP service_date, line, origin, destination, depart_due, status, delay_seconds, max_delay_seconds",
+    "| SORT service_date DESC",
+    "| LIMIT 20"
+  ]
+}

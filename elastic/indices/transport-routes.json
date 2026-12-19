@@ -1,0 +1,30 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "line": {
+        "type": "keyword"
+      },
+      "name": {
+        "type": "text",
+        "fields": {
+          "exact": {
+            "type": "keyword"
+          }
+        }
+      },
+      "mode": {
+        "type": "keyword"
+      },
+      "operator": {
+        "type": "keyword"
+      },
+      "covered": {
+        "type": "boolean"
+      },
+      "routes": {
+        "type": "keyword"
+      }
+    }
+  }
+}

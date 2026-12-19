@@ -1,0 +1,61 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "feed": {
+        "type": "keyword"
+      },
+      "checked_at": {
+        "type": "date"
+      },
+      "outcome": {
+        "type": "keyword"
+      },
+      "feed_time": {
+        "type": "date"
+      },
+      "error": {
+        "type": "keyword"
+      },
+      "trips": {
+        "type": "integer"
+      },
+      "live": {
+        "type": "integer"
+      },
+      "added": {
+        "type": "integer"
+      },
+      "cancelled": {
+        "type": "integer"
+      },
+      "no_live_data": {
+        "type": "integer"
+      },
+      "unmatched": {
+        "type": "integer"
+      },
+      "not_covered": {
+        "type": "integer"
+      },
+      "unknown_routes": {
+        "type": "integer"
+      },
+      "written": {
+        "type": "integer"
+      },
+      "alerts": {
+        "type": "integer"
+      },
+      "in_force": {
+        "type": "integer"
+      },
+      "stations": {
+        "type": "integer"
+      },
+      "lines": {
+        "type": "integer"
+      }
+    }
+  }
+}

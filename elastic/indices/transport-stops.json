@@ -1,0 +1,30 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "station_id": {
+        "type": "keyword"
+      },
+      "station": {
+        "type": "text",
+        "fields": {
+          "exact": {
+            "type": "keyword"
+          }
+        }
+      },
+      "mode": {
+        "type": "keyword"
+      },
+      "location": {
+        "type": "geo_point"
+      },
+      "lines": {
+        "type": "keyword"
+      },
+      "platforms": {
+        "type": "keyword"
+      }
+    }
+  }
+}

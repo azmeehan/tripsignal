@@ -1,0 +1,18 @@
+{
+  "description": "Alerts in force now for a line. Read the text: some start before the disruption does.",
+  "params": {
+    "line": {
+      "type": "string",
+      "description": "Line code, such as T1 or M1",
+      "example": "T1"
+    }
+  },
+  "query": [
+    "FROM transport-alerts",
+    "| WHERE in_feed == true AND MATCH(lines, ?line)",
+    "    AND (starts IS NULL OR starts <= NOW()) AND (ends IS NULL OR ends > NOW())",
+    "| KEEP alert_id, title, text, starts, ends, lines, stations, last_seen",
+    "| SORT starts DESC",
+    "| LIMIT 20"
+  ]
+}

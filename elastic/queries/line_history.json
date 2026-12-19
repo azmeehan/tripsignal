@@ -1,0 +1,17 @@
+{
+  "description": "Daily totals for a line: trains seen, cancelled, and at least 5 minutes late.",
+  "params": {
+    "line": {
+      "type": "string",
+      "description": "Line code, such as T1 or M1",
+      "example": "T1"
+    }
+  },
+  "query": [
+    "FROM transport-line-days",
+    "| WHERE line == ?line",
+    "| KEEP service_date, trips_seen, cancelled, with_live_data, late_5_min, late_share, complete",
+    "| SORT service_date DESC",
+    "| LIMIT 30"
+  ]
+}

@@ -54,9 +54,26 @@ With the collector still running, in another Terminal window:
 
 Clean data goes to `data/clean/`. Everything outside `data/raw/` and `data/log/` can be rebuilt. Line names and old route codes are in `config/lines.toml`.
 
-To check what the Trip Planner service returns, run `./tripsignal probe`. It makes 8 requests and saves the replies in `data/probe/`. `./tripsignal compare` checks our departures against Trip Planner, train by train, at five stations. `./tripsignal probe --gaps` checks alerts, and compares cancelled services with the live feeds; `process` must be running.
+To check what the Trip Planner service returns, run `./tripsignal probe`. It makes 8 requests and saves the replies in `data/probe/`. `./tripsignal trace 615J` explains what the live feeds say about a train. `./tripsignal compare` checks our departures against Trip Planner, train by train, at five stations. `./tripsignal probe --gaps` checks alerts, and compares cancelled services with the live feeds; `process` must be running.
 
 NSW Trains services are not covered: Central Coast & Newcastle, Blue Mountains, South Coast, Southern Highlands, Hunter and regional lines.
+
+## Elastic
+
+Not needed until the trial starts. Until then, check that your data would load:
+
+```bash
+./tripsignal load --dry-run
+```
+
+| Command | Does |
+|---|---|
+| `./tripsignal up` | Creates the Elastic project, loads the data and checks it. Asks before creating anything |
+| `./tripsignal load` | Sends anything new |
+| `./tripsignal elastic` | Shows the project and what is in it |
+| `./tripsignal down` | Deletes the project, after you type its name |
+
+`up` and `down` need an Elastic Cloud API key in `.env`, on a line starting `ELASTIC_CLOUD_API_KEY=`. `up` can be run again if it stops part way.
 
 ## Start at login (optional)
 

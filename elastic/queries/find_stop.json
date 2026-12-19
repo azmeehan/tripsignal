@@ -1,0 +1,16 @@
+{
+  "description": "Find a Sydney Trains or Metro station by name.",
+  "params": {
+    "name": {
+      "type": "string",
+      "description": "All or part of a station name",
+      "example": "Central"
+    }
+  },
+  "query": [
+    "FROM transport-stops",
+    "| WHERE MATCH(station, ?name)",
+    "| KEEP station, station_id, mode, lines, platforms, location",
+    "| LIMIT 10"
+  ]
+}

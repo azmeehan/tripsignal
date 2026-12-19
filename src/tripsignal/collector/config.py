@@ -36,18 +36,20 @@ class Config:
         return self.root / "data"
 
 
-def read_key(root: Path) -> str:
-    key = os.environ.get("TFNSW_API_KEY", "")
+def read_key(root: Path, name: str = "TFNSW_API_KEY") -> str:
+    key = os.environ.get(name, "")
     env = root / ".env"
     if not key and env.exists():
         for line in env.read_text().splitlines():
             name, sep, value = line.partition("=")
-            if sep and name.strip().removeprefix("export ").strip() == "TFNSW_API_KEY":
+            if sep and name.strip().removeprefix("export ").strip() == name:
                 key = value
     key = key.strip().strip("\"'").strip()
     if key.lower().startswith("apikey "):
         key = key[7:].strip()
     if not key or key == "paste-your-token-here":
+        if name != "TFNSW_API_KEY":
+            raise ConfigError(f"No key found. Add a line to .env starting {name}=")
         raise ConfigError("No API key found. Copy .env.example to .env and add your token.")
     # Checked here because http.client would print a malformed header value, and so the key.
     if not re.fullmatch(r"[\x21-\x7e]+", key):

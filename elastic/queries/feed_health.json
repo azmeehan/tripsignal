@@ -1,0 +1,11 @@
+{
+  "description": "How old the stored data is, for each feed.",
+  "params": {},
+  "query": [
+    "FROM transport-feed-status",
+    "| WHERE outcome == \"ok\"",
+    "| STATS feed_time = MAX(feed_time), checked_at = MAX(checked_at) BY feed",
+    "| EVAL age_seconds = DATE_DIFF(\"seconds\", checked_at, NOW())",
+    "| SORT feed ASC"
+  ]
+}

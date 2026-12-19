@@ -4,7 +4,7 @@ Sydney transport disruption agent. Sydney Trains and Metro only. Read `intent/`,
 
 ## Commands
 - Test: `python3 -m pytest` (needs pytest)
-- Run: `./tripsignal check | run | status | verify` (collector), `process | replay | show` (processing), `probe | compare` (checks against Trip Planner)
+- Run: `./tripsignal check | run | status | verify` (collector), `process | replay | show` (processing), `probe | compare` (checks against Trip Planner), `trace` (explain a train), `up | load | elastic | down` (Elastic)
 
 ## Rules
 - A plan in `plans/` is approved before code is written. Record approvals as merges.
@@ -13,6 +13,9 @@ Sydney transport disruption agent. Sydney Trains and Metro only. Read `intent/`,
 - Never print, log or commit the API key, and never put it in a URL. Do not read `.env`.
 - Store times in UTC. Convert to Australia/Sydney only for display and the daily timetable.
 - Run the tests before calling work done. Do not edit a test to make a fix pass.
+
+- `up` creates and `down` deletes a real, billable Elastic project. Never run either without being asked.
+- Change `elastic/indices/` and `documents.py` together, then run `./tripsignal load --dry-run`.
 
 ## Known traps
 - TfNSW reports rate limits as HTTP 403, the same code as a rejected key. A 401 can also be temporary: a working key was refused at 23:59:52 on 18 December 2026.

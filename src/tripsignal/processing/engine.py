@@ -184,7 +184,7 @@ class Engine:
         feed_at = datetime.fromtimestamp(ts, UTC)
         old = self._raw.get(mode, {}) if self._raw_table.get(mode) == tt.path.name else {}
         now, tally = {}, {"live": 0, "added": 0, "cancelled": 0, "no_live_data": 0}
-        skipped = unmatched = writes = 0
+        skipped = unknown = unmatched = writes = 0
         for eid, raw in entities.items():
             was = old.get(eid)
             if was and was[0] == raw:       # most records do not change between polls
@@ -192,21 +192,24 @@ class Engine:
             else:
                 now[eid] = raw, self.trip(mode, raw, feed_at, tt, at)
             result = now[eid][1]
-            if result is None:
+            if not result:
                 skipped += 1
+                unknown += result is False
                 continue
             tally[result[0]] += 1
             unmatched += result[1]
             writes += result[2] and now[eid] is not was
         self._raw[mode], self._raw_table[mode] = now, tt.path.name
         return {"trips": sum(tally.values()), **tally, "unmatched": unmatched, "not_covered": skipped,
-                "written": writes}
+                "unknown_routes": unknown, "written": writes}
 
     def trip(self, mode, raw, feed_at, tt, at):
-        """(status, unmatched, written) or None when the trip is not covered."""
+        """(status, unmatched, written) or None when not covered, False when its route is unknown."""
         u = decode.trip_update(raw)
         route = u and tt.routes.get(u.route_id)
-        if not route or not route.covered:
+        if not route:
+            return False
+        if not route.covered:
             return None
         known = tt.trip(u.trip_id)
         if known and all(c.passing for c in known[2]):

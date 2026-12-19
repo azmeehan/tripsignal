@@ -1,5 +1,6 @@
 """Commands: process, replay, show."""
 import fcntl
+import gzip
 import shutil
 import signal
 import sys
@@ -9,9 +10,10 @@ from datetime import UTC, datetime, timedelta
 
 from tripsignal.collector.config import Config, ConfigError
 
+from . import decode
 from .alerts import in_force
-from .engine import Engine
-from .timetable import load_lines
+from .engine import TIMETABLE, Engine
+from .timetable import Timetables, load_lines
 from .trips import iso
 
 
@@ -24,10 +26,12 @@ def add_commands(sub) -> None:
     s = sub.add_parser("show", help="current alerts and departures for a station")
     s.add_argument("station", nargs="+")
     s.add_argument("--minutes", type=int, default=60)
+    t = sub.add_parser("trace", help="explain what happened to a train")
+    t.add_argument("trips", nargs="+", help="trip ID or run code, such as 615J")
 
 
 def run(cfg: Config, a) -> int:
-    return {"process": process, "replay": replay, "show": show}[a.cmd](cfg, a)
+    return {"process": process, "replay": replay, "show": show, "trace": trace}[a.cmd](cfg, a)
 
 
 def _say(text: str) -> None:
@@ -170,4 +174,37 @@ def print_station(e: Engine, query: str, minutes: int, now: datetime, tz) -> int
         print(f"  {label}: {len(chosen)}")
         for d in sorted(chosen, key=lambda d: (d["periods"][0]["start"] or "" if d["periods"] else "", d["_id"])):
             print(f"    [{', '.join(d['lines'])}] {d['title']}")
+    return 0
+
+
+def trace(cfg: Config, a) -> int:
+    """Say what the newest raw feeds hold for a train, and what processing does with it."""
+    tables = Timetables(cfg.data, load_lines(cfg.root), _say)
+    for wanted in a.trips:
+        found = 0
+        for mode in TIMETABLE:
+            files = sorted((cfg.data / "raw" / f"{mode}-trip-updates").glob("*/*.pb.gz"), key=lambda p: p.name)
+            if not files:
+                continue
+            tt = tables.at(TIMETABLE[mode], files[-1].name.split(".")[0])
+            for raw in decode.entities(gzip.decompress(files[-1].read_bytes()))[1].values():
+                u = decode.trip_update(raw)
+                if not u or not (u.trip_id == wanted or u.trip_id.split(".")[0] == wanted.split(".")[0]):
+                    continue
+                found += 1
+                route, known = tt.routes.get(u.route_id), tt.trip(u.trip_id)
+                if not route:
+                    result = "dropped: route is not in the timetable"
+                elif not route.covered:
+                    result = f"dropped: {route.name} ({route.operator}) is not covered"
+                elif known and all(c.passing for c in known[2]):
+                    result = "dropped: never stops for passengers"
+                else:
+                    result = "kept"
+                print(f"{u.trip_id}  {result}\n    route {u.route_id!r}, relationship {u.relationship}, "
+                      f"{len(u.stops)} live stops, {'in' if known else 'not in'} the timetable, seen {files[-1].name}")
+                if u.stops:
+                    print(f"    next: {', '.join(tt.station_name(s.stop_id) for s in u.stops[:5])}")
+        if not found:
+            print(f"{wanted}  not in the newest live feeds")
     return 0

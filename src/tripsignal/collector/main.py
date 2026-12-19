@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from tripsignal import probe
+from tripsignal.elastic import main as elastic
 from tripsignal.processing import main as processing
 
 from .config import Config, ConfigError, Feed, load
@@ -209,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("compare", help="check our departures against Trip Planner")
     c.add_argument("stations", nargs="*", default=["Central", "Chatswood", "Parramatta", "Strathfield", "Sydenham"])
     processing.add_commands(sub)
+    elastic.add_commands(sub)
     a = p.parse_args(argv)
     try:
         cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run", "probe", "compare"))
@@ -217,9 +219,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if getattr(a, "service", False) else 2
     if a.cmd in ("show", "status"):     # allow "./tripsignal show Central | head"
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    if a.cmd in ("process", "replay", "show"):
+    if a.cmd in ("process", "replay", "show", "trace", "up", "load", "elastic", "down"):
         try:
-            return processing.run(cfg, a)
+            return (elastic if a.cmd in ("up", "load", "elastic", "down") else processing).run(cfg, a)
         except ConfigError as e:
             print(e, file=sys.stderr)
             return 2

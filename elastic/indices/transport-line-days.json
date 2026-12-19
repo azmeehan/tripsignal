@@ -1,0 +1,31 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "service_date": {
+        "type": "date"
+      },
+      "line": {
+        "type": "keyword"
+      },
+      "trips_seen": {
+        "type": "integer"
+      },
+      "cancelled": {
+        "type": "integer"
+      },
+      "with_live_data": {
+        "type": "integer"
+      },
+      "late_5_min": {
+        "type": "integer"
+      },
+      "late_share": {
+        "type": "float"
+      },
+      "complete": {
+        "type": "boolean"
+      }
+    }
+  }
+}

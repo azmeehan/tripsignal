@@ -1,0 +1,50 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "alert_id": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "text"
+      },
+      "text": {
+        "type": "text"
+      },
+      "url": {
+        "type": "keyword",
+        "index": false
+      },
+      "starts": {
+        "type": "date"
+      },
+      "ends": {
+        "type": "date"
+      },
+      "period": {
+        "type": "integer"
+      },
+      "lines": {
+        "type": "keyword"
+      },
+      "other_lines": {
+        "type": "keyword"
+      },
+      "station_ids": {
+        "type": "keyword"
+      },
+      "stations": {
+        "type": "keyword"
+      },
+      "first_seen": {
+        "type": "date"
+      },
+      "last_seen": {
+        "type": "date"
+      },
+      "in_feed": {
+        "type": "boolean"
+      }
+    }
+  }
+}
