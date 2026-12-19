@@ -10,6 +10,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from tripsignal import probe
 from tripsignal.processing import main as processing
 
 from .config import Config, ConfigError, Feed, load
@@ -203,10 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--service", action="store_true", help=argparse.SUPPRESS)
     sub.add_parser("status", help="age, gaps and disk use").add_argument("--hours", type=float, default=24)
     sub.add_parser("verify", help="read back random saved files").add_argument("--sample", type=int, default=100)
+    sub.add_parser("probe", help="check what the Trip Planner API returns")
     processing.add_commands(sub)
     a = p.parse_args(argv)
     try:
-        cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run"))
+        cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run", "probe"))
     except ConfigError as e:
         print(e, file=sys.stderr)
         return 0 if getattr(a, "service", False) else 2
@@ -218,6 +220,8 @@ def main(argv: list[str] | None = None) -> int:
         except ConfigError as e:
             print(e, file=sys.stderr)
             return 2
+    if a.cmd == "probe":
+        return probe.run(cfg)
     if a.cmd == "check":
         return cmd_check(cfg)
     if a.cmd == "run":

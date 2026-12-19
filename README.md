@@ -54,6 +54,8 @@ With the collector still running, in another Terminal window:
 
 Clean data goes to `data/clean/`. Everything outside `data/raw/` and `data/log/` can be rebuilt. Line names and old route codes are in `config/lines.toml`.
 
+To check what the Trip Planner service returns, run `./tripsignal probe`. It makes 8 requests and saves the replies in `data/probe/`.
+
 NSW Trains services are not covered: Central Coast & Newcastle, Blue Mountains, South Coast, Southern Highlands, Hunter and regional lines.
 
 ## Start at login (optional)

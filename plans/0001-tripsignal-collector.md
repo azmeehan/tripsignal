@@ -81,7 +81,7 @@ Commands: `check` (one request per feed), `run` (collect until stopped), `status
 
 **On your Mac**
 - `check` succeeds for all six endpoints.
-- Over 24 hours awake, at least 99% of scheduled polls are logged as successful.
+- Over about 14 hours in three runs (Friday night, Saturday afternoon, Monday morning peak), at least 99% of scheduled polls succeed while the collector is running. Changed from one 24-hour run, which would have missed a weekday peak.
 - 100 saved real-time files, chosen at random, all decode.
 - Data volume is measured, to settle the Elastic ingest estimate.
 

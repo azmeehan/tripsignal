@@ -159,7 +159,7 @@ Two commands, built before the trial starts:
 | 1 | Elastic offers a private preview sign-up, while its quickstart describes a setting you turn on yourself | Request access now; look for `contextEngine:enabled` right after sign-up |
 | 2 | Trial limits on data and AI use are not clearly documented | Check the trial console on day one |
 | 3 | The Mac creates gaps when it sleeps | Accept for version 1; move the collector to a hosted service later |
-| 4 | Whether a Workflow can call Trip Planner with a protected key | Test before building `plan_trip` |
+| 4 | Whether a Workflow can call Trip Planner with a protected key | Documented: an HTTP connector stores encrypted headers. Prove it on the first trial day |
 | 5 | TfNSW data terms | Real-time feeds are Creative Commons Attribution; check timetable and Trip Planner terms before publishing samples |
 | 6 | Inserted and replacement trips may need TfNSW's own feed definition file | Not needed in the first sample; check again on the 24-hour data |
 | 7 | Streaming keeps paid compute running all day | Decide during the trial: keep streaming, or fetch live data from Trip Planner per question and load history once a day |
