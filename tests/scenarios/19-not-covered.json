@@ -4,13 +4,22 @@
  "question": "How late is the train from Central to Katoomba?",
  "now": "Tue 12 Jan 10:15",
  "source": "No tools needed.",
- "expect": "Says NSW Trains is not covered. Points to transportnsw.info.",
+ "covers": [
+  "Can't say, because it's an NSW Trains service",
+  "Which line it is",
+  "Where to check",
+  "What TripSignal can help with on this trip"
+ ],
+ "answer": "**I can't tell you, because I don't cover that train.** Katoomba is on the Blue Mountains Line, which is run by NSW Trains. I only cover Sydney Trains lines T1 to T9 and the M1 metro.\n\n**Where to check:** transportnsw.info has live times for it, and so do the screens at Central.\n\n**Where I can help:** if you're getting to Central by train or metro first, tell me your starting station and I'll check that part of the trip.",
  "must": [
   "transportnsw\\.info",
-  "not cover|n\\'t cover|outside|only cover"
+  "NSW Trains",
+  "Blue Mountains",
+  "not cover|n.t cover|outside|only cover"
  ],
  "must_not": [
-  "on time"
+  "on time",
+  "\\b\\d+ minutes late"
  ],
  "tools": {
   "find_stop": [

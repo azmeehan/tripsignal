@@ -107,7 +107,7 @@ If Context Engine is unavailable, the agent searches `transport-guide` directly.
 
 **Scoring**
 - Code checks facts: every time, platform and alert in the answer must appear in the saved replies.
-- You judge whether each answer is useful, using a one-page sheet.
+- You judge whether each answer is useful, by comparing it with the model answer and the points to cover.
 - Pass: 17 of 20, with no invented facts in any of them.
 - Run with and without Context Engine, and record correct answers, tokens and response time.
 - Then 5 live questions, checked with `compare` at the same moment.
@@ -176,6 +176,8 @@ You can also chat with it in Kibana.
 - Steps 2 and 3 done: both workflows, the agent's instructions and settings, the 20 scenarios and the fact checker.
 - The workflows were tested on saved real replies with a stand-in for Elastic's templates. A 261 KB route reply becomes 1.5 KB, and 64 KB of departures becomes 3 KB. Prove on the first trial day: the field that holds the reply (`output.data`), Sydney time in templates, and `workflow.output`.
 - **Alert times cannot be trusted alone.** The T8 trackwork alert says "Saturday 19 and Sunday 20", but its period starts at 11 pm on Saturday. `active_alerts` is now `line_alerts`, which includes anything starting within 24 hours, and the agent is told to trust the text.
+- **Answer standard raised after review.** One-line answers were not enough. Each scenario now has a full model answer and a list of points to cover: the direct answer, what to catch (time, platform, arrival), a backup, what is going on and until when, and how sure TripSignal is. The instructions ask for the same five parts. One-line answers now fail every scenario.
+- Scenario 2 was wrong in the table above. At 11:45 pm one train is still to leave, at 11:55 pm, so "take the bus" would have made someone miss it.
 - 10 of the 20 scenarios use real alerts or events. Each file says what is real and what is made up.
 - `search_guide` was added as a ninth tool, used when Context Engine is unavailable and in the comparison run.
 - Saturday 19 December gave real cases for the scenarios: trains 140H and 140J cancelled, 138L and 101R skipping stations, 138M and 721L ending early.

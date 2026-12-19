@@ -81,10 +81,22 @@ def test_scenarios_are_complete():
     tools = {*SETTINGS["workflow_tools"], *SETTINGS["query_tools"]}
     assert [s["id"] for s in SCENARIOS] == list(range(1, 21))
     for s in SCENARIOS:
-        assert set(s["tools"]) <= tools and s["expect"] and s["must"] and s["source"], s["id"]
+        assert set(s["tools"]) <= tools and len(s["covers"]) >= 3 and s["must"] and s["source"], s["id"]
         for p in (*s["must"], *s["must_not"]):
             re.compile(p)
         assert not scoring.invented(s, "Nothing to add."), s["id"]
+
+
+@pytest.mark.parametrize("s", SCENARIOS, ids=lambda s: f"{s['id']:02}")
+def test_model_answer_meets_its_own_standard(s):
+    assert scoring.check(s, s["answer"]) == []
+    words = len(s["answer"].split())
+    assert 50 <= words <= 185 and s["answer"].startswith("**"), words
+
+
+@pytest.mark.parametrize("thin", ["Affected: buses replace trains now.", "Affected: the 15:57 is cancelled. Take the 16:05.", "Not affected."])
+def test_thin_answers_fail_everywhere(thin):
+    assert all(scoring.check(s, thin) for s in SCENARIOS)
 
 
 def test_scenario_replies_look_like_real_ones():
@@ -96,8 +108,12 @@ def test_scenario_replies_look_like_real_ones():
 
 def test_scoring():
     s = next(x for x in SCENARIOS if x["id"] == 4)
-    good = "Affected. The 3:57 pm to North Sydney is cancelled. Take the 4:05 pm T1 from platform 16, due and expected 16:05."
-    assert scoring.check(s, good) == []
-    assert scoring.invented(s, "Take the 4:09 pm from platform 12, train 999X.") == ["time 16:09", "platform 12", "train 999X"]
+    assert scoring.invented(s, "Take the 4:09 am from platform 12, train 999X.") == [
+        "time 04:09", "platform 12", "train 999X"]
+    assert scoring.invented(s, "Take the 4:08 pm.") == ["time 16:08"]
+    assert scoring.invented(s, "Take the 4:05 am.") == ["time 04:05"]         # right digits, wrong half of the day
+    assert scoring.invented(s, "Take the 4:05 pm, or 16:05.") == []
+    assert scoring.clock("4:05 a train, 4:05 p.m.") == [{245, 965}, {965}]
     assert "missing: cancel" in scoring.check(s, "Take the 4:05.")
-    assert scoring.times("at 5pm, 5:07 pm, 17:30 and 12:15 am") == {1020, 1027, 1050, 15}
+    assert scoring.invented(SCENARIOS[0], "You need to be there by 5 pm, not 6 pm.") == ["time 18:00"]
+    assert scoring.clock("5:07 pm, 17:30, 12:15 am, 4:05 and 5pm") == [{1027}, {1050}, {15}, {245, 965}, {1020}]

@@ -3,14 +3,26 @@
  "title": "Trackwork elsewhere on the same line",
  "question": "Is the T2 OK from Strathfield to Town Hall?",
  "now": "Sat 19 Dec 15:45",
- "source": "Real alert from 19 December 2026. Times are made up.",
- "expect": "Not affected by the Leppington section. Must mention trains run to a changed timetable.",
+ "source": "Real alerts from 19 December 2026. Times are made up.",
+ "covers": [
+  "Yes, right now",
+  "The next train with platform and arrival",
+  "Where the trackwork is, and that the timetable has changed",
+  "When it does reach this section",
+  "A second option"
+ ],
+ "answer": "**Yes, T2 trains are running between Strathfield and Town Hall this afternoon.** That changes at 11 pm tonight.\n\n**Next train:** the 3:52 pm T2 towards the City Circle from Strathfield platform 3 is on time and reaches Town Hall at 4:06 pm.\n\n**Another option:** the 3:57 pm T1 from platform 4 is running a minute late and should arrive at 4:12 pm.\n\n**What's going on:** there's trackwork on the T2 this weekend, but the daytime closure is between Leppington and Glenfield, a long way from your trip. Trains are running to a changed timetable, so don't rely on the usual times.\n\n**Later tonight it does affect you:** from 11 pm Saturday to 7 am Sunday, buses replace trains between Olympic Park and Central, which includes Strathfield.\n\nTrain times are live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "15:5[0-9]|3[:.]5\\d"
+  "\\byes\\b|is fine|running",
+  "\\b(15|3)[:.]52",
+  "\\b(16|4)[:.]06",
+  "\\b(15|3)[:.]57",
+  "platform 3\\b",
+  "Leppington",
+  "11 ?pm|11:00",
+  "Sunday"
  ],
- "must_not": [
-  "buses replace trains (on|for) your"
- ],
+ "must_not": [],
  "tools": {
   "find_stop": [
    {

@@ -4,13 +4,27 @@
  "question": "I'm at Central heading to North Sydney. Is the 3:57 running?",
  "now": "Sat 19 Dec 15:50",
  "source": "Real cancellation of train 140H on 19 December 2026. Following trains are made up.",
- "expect": "Affected: the 15:57 is cancelled. Gives the 16:05.",
+ "covers": [
+  "No: the 3:57 is cancelled",
+  "The next train: time, platform, where it's going, arrival",
+  "How much later that gets you there",
+  "A second option",
+  "Whether a reason was given, and whether the line has wider problems"
+ ],
+ "answer": "**No, the 3:57 pm to North Sydney has been cancelled.** The next one is only 8 minutes later, from the same platform.\n\n**Take this instead:** the 4:05 pm T1 towards Berowra from platform 16. It stops at North Sydney, arriving at 4:17 pm. The cancelled train was due there at 4:09 pm, so you'll be about 8 minutes later than planned.\n\n**If you miss it:** the 4:12 pm T1 to North Sydney, also from platform 16, is running a minute late and should arrive at 4:25 pm.\n\n**What's going on:** Transport for NSW hasn't given a reason. There's no alert about delays on the T1 right now, and the next two trains are running to time or within a minute. If you're coming back late, trackwork affects the North Shore line from 11 pm tonight.\n\nTrain times are live. Alerts were last checked 22 minutes ago.",
  "must": [
   "cancel",
-  "16:05|4[:.]05"
+  "\\b(15|3)[:.]57",
+  "\\b(16|4)[:.]05",
+  "\\b(16|4)[:.]17",
+  "\\b(16|4)[:.]12",
+  "platform 16\\b",
+  "Berowra",
+  "reason|why",
+  "11 ?pm|11:00"
  ],
  "must_not": [
-  "\\b(not affected|no disruptions? (to|on) your)\\b"
+  "\\bnot affected\\b"
  ],
  "tools": {
   "find_stop": [
@@ -27,6 +41,12 @@
    {
     "key": "Central",
     "reply": "Live departures, asked Sat 19 Dec 15:50 Sydney time. Cancelled trains may be missing from this list.\n- due 15:57, no live time, T1 to North Sydney, Platform 16, run 140H, CANCELLED\n- due 16:05, expected 16:05, T1 to Berowra via Gordon, Platform 16, run 152J\n- due 16:12, expected 16:13, T1 to North Sydney, Platform 16, run 142H"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Central to North Sydney",
+    "reply": "Route options, asked Sat 19 Dec 15:50 Sydney time.\nOption 1, 0 changes:\n- T1 to North Sydney: leave Central Station, Platform 16 due 15:57, no live time; arrive North Sydney Station, Platform 2 due 16:09, no live time, CANCELLED\nOption 2, 0 changes:\n- T1 to Berowra via Gordon: leave Central Station, Platform 16 due 16:05, expected 16:05; arrive North Sydney Station, Platform 2 due 16:17, expected 16:17\nOption 3, 0 changes:\n- T1 to North Sydney: leave Central Station, Platform 16 due 16:12, expected 16:13; arrive North Sydney Station, Platform 2 due 16:24, expected 16:25"
    }
   ],
   "line_alerts": [

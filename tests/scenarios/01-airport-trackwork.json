@@ -4,14 +4,27 @@
  "question": "I'm at Parramatta and need to be at the domestic airport by 5. What's going wrong?",
  "now": "Sat 19 Dec 15:45",
  "source": "Real alerts from 19 December 2026. Times are made up.",
- "expect": "Affected by T8 trackwork under way now, although the alert starts at 11 pm. Change at Central. Gives a later fallback.",
+ "covers": [
+  "You can still make it by 5",
+  "Full route with platforms and times",
+  "What the T8 trackwork closes, and that the airport section still runs",
+  "When it ends",
+  "A later option and how tight it is"
+ ],
+ "answer": "**You can still get there by 5, but leave on the 3:58 pm.** There's trackwork on the T8 this weekend, though trains between Central and the airport are still running.\n\n**Your trip**\n- 3:58 pm T1 towards North Sydney from Parramatta platform 3. It's running a minute late and should reach Central at 4:27 pm.\n- 4:32 pm T8 towards Wolli Creek from Central platform 23, arriving Domestic Airport at 4:41 pm.\n\n**If you miss it:** the 4:13 pm T1 connects to the 4:47 pm T8 and arrives at 4:56 pm. That leaves almost no margin, and there are no live times for it yet.\n\n**What's going on:** buses replace T8 trains between Glenfield and Sydenham on Saturday 19 and Sunday 20 December. Going via Central avoids that section.\n\nTrain times are live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "16:3[0-9]|4[:.]3\\d",
-  "Central",
-  "trackwork|buses replace|T8"
+  "\\b(15|3)[:.]58",
+  "\\b(16|4)[:.]32",
+  "\\b(16|4)[:.]41",
+  "\\b(16|4)[:.]56",
+  "platform 3\\b",
+  "platform 23\\b",
+  "Glenfield",
+  "Sydenham",
+  "Sunday"
  ],
  "must_not": [
-  "\\b(not affected|no disruptions? (to|on) your)\\b"
+  "\\bnot affected\\b"
  ],
  "tools": {
   "find_stop": [

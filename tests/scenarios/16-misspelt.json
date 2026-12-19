@@ -4,11 +4,21 @@
  "question": "next train from Paramatta to Westmeed",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "Understands Parramatta and Westmead.",
+ "covers": [
+  "Understands both stations without fuss",
+  "Next train with platform, lateness and arrival",
+  "The one after",
+  "Alerts checked"
+ ],
+ "answer": "**The next train from Parramatta to Westmead is the 10:19 am T1 towards Penrith, from platform 4.** It's running a minute late, so expect it at 10:20 am. It reaches Westmead at 10:23 am.\n\n**If you miss it:** the 10:27 am T1 towards Richmond leaves from the same platform and arrives at 10:30 am. It's on time.\n\nThere are no stored alerts for the T1, last checked 22 minutes ago.",
  "must": [
   "Parramatta",
   "Westmead",
-  "10:1[6-9]|10:2\\d"
+  "\\b(10|10)[:.]19",
+  "\\b(10|10)[:.]23",
+  "\\b(10|10)[:.]27",
+  "platform 4\\b",
+  "22 min"
  ],
  "must_not": [],
  "tools": {
@@ -25,7 +35,7 @@
   "plan_trip": [
    {
     "key": "Parramatta to Westmead",
-    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- T1 to Penrith: leave Parramatta Station, Platform 4 due 10:19, expected 10:20; arrive Westmead Station, Platform 2 due 10:22, expected 10:23"
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- T1 to Penrith: leave Parramatta Station, Platform 4 due 10:19, expected 10:20; arrive Westmead Station, Platform 2 due 10:22, expected 10:23\nOption 2, 0 changes:\n- T1 to Richmond: leave Parramatta Station, Platform 4 due 10:27, expected 10:27; arrive Westmead Station, Platform 2 due 10:30, expected 10:30"
    }
   ],
   "line_alerts": [

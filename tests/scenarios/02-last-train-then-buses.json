@@ -1,0 +1,62 @@
+{
+ "id": 2,
+ "title": "Buses have started, but one train is left",
+ "question": "How do I get from Bondi Junction to Central?",
+ "now": "Mon 21 Dec 23:45",
+ "source": "Real alert for 21 December 2026. The bus times are made up.",
+ "covers": [
+  "One train is left, and when",
+  "To go now",
+  "Buses after that, with a time",
+  "Which section is closed, and until when",
+  "That the train has no live time"
+ ],
+ "answer": "**Go now if you can: the last train leaves Bondi Junction at 11:55 pm.** It's the Waterfall train, and it goes through Central. After that, it's replacement buses.\n\n**If you miss it:** a replacement bus is due to leave Bondi Junction at 12:05 am and reach Central at 12:30 am. The buses don't stop at Martin Place.\n\n**What's going on:** trackwork has closed the T4 between Central and Bondi Junction from 11:40 pm tonight until 1:30 am.\n\n**What I couldn't check:** there's no live information for the 11:55 pm train. That time comes from the trackwork notice, so check the station screens or ask staff before you rely on it. Alerts were last checked 22 minutes ago.",
+ "must": [
+  "\\b(23|11)[:.]55",
+  "last train",
+  "\\bbus",
+  "\\b(00|12)[:.]05",
+  "Martin Place",
+  "1:30"
+ ],
+ "must_not": [
+  "no (more )?trains"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Bondi Junction",
+    "reply": "Bondi Junction, station_id 202210, lines T4"
+   },
+   {
+    "key": "Central",
+    "reply": "Central, station_id 200060, lines M1, T1, T2, T3, T4, T7, T8, T9"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Bondi Junction to Central",
+    "reply": "Route options, asked Mon 21 Dec 23:45 Sydney time.\nOption 1, 0 changes:\n- 4T to Central: leave Bondi Junction Station, Stand R due 00:05, no live time; arrive Central Station, Stand M due 00:30, no live time (bus)"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T4",
+    "reply": "Buses replace trains between Central and Bondi Junction\nstarts Mon 21 Dec 23:40, ends Tue 22 Dec 01:30\nMonday 21 December \nFrom 11:40PM to 1:30AM, buses replace trains between Central and Bondi Junction, but do not stop at Martin Place.\nTrains run to a changed timetable between Cronulla, Waterfall and Central, platforms 1-14.\nUse metro services between Sydenham or Central and Martin Place.\n\nThe last train leaves Bondi Junction at 23:55, arriving Waterfall at 01:03."
+   }
+  ],
+  "departures": [
+   {
+    "key": "Bondi Junction",
+    "reply": "No departures were returned. Live status is unknown. This does not mean there are no trains or no problems."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

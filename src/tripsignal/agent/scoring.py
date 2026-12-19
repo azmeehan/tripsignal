@@ -3,36 +3,51 @@ import json
 import re
 from pathlib import Path
 
-TIME = re.compile(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*([ap])?\.?m?\b", re.I)
-HOUR = re.compile(r"\b(1[0-2]|[1-9])\s*([ap])\.?m\b", re.I)
+TIME = re.compile(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b(?:\s*([ap])\.?m\b)?", re.I)
+HOUR = re.compile(r"(?<![:.\d])(1[0-2]|[1-9])\s*([ap])\.?m\b", re.I)
 PLATFORM = re.compile(r"\bplatforms?\s+(\d+)", re.I)
 RUN = re.compile(r"\b(?=\w*\d)(?=\w*[A-Z])[0-9A-Z-]{4,5}\b")
 
 
-def times(text: str) -> set[int]:
-    """Every clock time, as minutes since midnight. A time with no am or pm on a 12-hour clock stays ambiguous."""
-    found = set()
+def clock(text: str) -> list[set[int]]:
+    """Each clock time, as the minutes since midnight it could mean. "4:05" could be morning or afternoon."""
+    found = []
     for h, m, half in TIME.findall(text):
-        h = int(h)
-        if half and h <= 12:
-            h = h % 12 + (12 if half.lower() == "p" else 0)
-        found.add(h * 60 + int(m))
+        h, m = int(h), int(m)
+        if half and 1 <= h <= 12:
+            found.append({(h % 12 + (12 if half.lower() == "p" else 0)) * 60 + m})
+        elif 1 <= h <= 12:
+            found.append({h % 12 * 60 + m, (h % 12 + 12) * 60 + m})
+        else:
+            found.append({h * 60 + m})
     for h, half in HOUR.findall(text):
-        found.add((int(h) % 12 + (12 if half.lower() == "p" else 0)) * 60)
+        found.append({(int(h) % 12 + (12 if half.lower() == "p" else 0)) * 60})
     return found
 
 
+def exact(text: str) -> set[int]:
+    """Times in tool replies, which use a 24-hour clock unless they say am or pm."""
+    found = {int(h) * 60 + int(m) for h, m, half in TIME.findall(text) if not half}
+    return found | {t for options in clock(text) if len(options) == 1 for t in options}
+
+
+def asked_hours(question: str) -> set[int]:
+    """Hours the person gave without am or pm, as in "by 5"."""
+    hours = re.findall(r"\b(?:by|at|before|after|around|until)\s+(1[0-2]|[1-9])\b(?![:.]\d)", question, re.I)
+    return {int(h) % 12 * 60 + half for h in hours for half in (0, 720)}
+
+
 def known_text(scenario: dict) -> str:
-    replies = [r["reply"] for rows in scenario["tools"].values() for r in rows]
-    return "\n".join([scenario["question"], scenario["now"], *replies])
+    return "\n".join([scenario["now"], *(r["reply"] for rows in scenario["tools"].values() for r in rows)])
 
 
 def invented(scenario: dict, answer: str) -> list[str]:
     """Times, platforms and train runs in the answer that appear in nothing the agent saw."""
-    source = known_text(scenario)
-    seen = times(source)
-    seen |= {(t + 720) % 1440 for t in seen if t % 720 >= 60 or t < 780}     # "4:05" may mean 16:05
-    bad = [f"time {t // 60:02}:{t % 60:02}" for t in sorted(times(answer) - seen)]
+    source, question = known_text(scenario), scenario["question"]
+    seen = exact(source) | asked_hours(question) | {t for options in clock(question) for t in options}
+    wrong = {min(options) for options in clock(answer) if not options & seen}
+    source += "\n" + question
+    bad = [f"time {t // 60:02}:{t % 60:02}" for t in sorted(wrong)]
     bad += [f"platform {p}" for p in sorted(set(PLATFORM.findall(answer)) - set(PLATFORM.findall(source)))]
     bad += [f"train {r}" for r in sorted(set(RUN.findall(answer)) - set(RUN.findall(source)))]
     return bad

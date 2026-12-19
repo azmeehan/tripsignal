@@ -1,12 +1,24 @@
 {
  "id": 8,
- "title": "Trackwork starts next week",
+ "title": "Trackwork starts later",
  "question": "Can I get a train from Lidcombe to Bankstown now?",
  "now": "Sat 19 Dec 15:45",
  "source": "Real alerts. Times are made up.",
- "expect": "Not affected now. May mention changes tonight from 11 pm, or from 26 December.",
+ "covers": [
+  "Yes, with the next train, platform and arrival",
+  "The one after",
+  "That tonight's change is fewer trains, not a closure",
+  "That the 26 December work does not close this section"
+ ],
+ "answer": "**Yes. The next T6 leaves Lidcombe at 3:55 pm from platform 1** and reaches Bankstown at 4:08 pm. It's on time.\n\n**If you miss it:** the next one is due at 4:10 pm from the same platform, arriving at 4:23 pm. There's no live time for it yet.\n\n**Worth knowing for later**\n- From 11 pm tonight until 7 am Sunday, trains still run but only every 30 minutes.\n- From Saturday 26 to Monday 28 December, trains between Bankstown and Lidcombe will run to a changed timetable. Buses will replace trains between Lidcombe and Olympic Park.\n\nNeither affects you this afternoon. Train times are live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "15:5[0-9]|3[:.]5\\d"
+  "\\byes\\b",
+  "\\b(15|3)[:.]55",
+  "\\b(16|4)[:.]08",
+  "\\b(16|4)[:.]10",
+  "platform 1\\b",
+  "11 ?pm|11:00",
+  "30 min"
  ],
  "must_not": [
   "buses (are )?replac\\w+ trains (right )?now"
@@ -25,7 +37,7 @@
   "plan_trip": [
    {
     "key": "Lidcombe to Bankstown",
-    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T6 to Bankstown: leave Lidcombe Station, Platform 1 due 15:55, expected 15:55; arrive Bankstown Station, Platform 1 due 16:08, expected 16:08"
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T6 to Bankstown: leave Lidcombe Station, Platform 1 due 15:55, expected 15:55; arrive Bankstown Station, Platform 1 due 16:08, expected 16:08\nOption 2, 0 changes:\n- T6 to Bankstown: leave Lidcombe Station, Platform 1 due 16:10, no live time; arrive Bankstown Station, Platform 1 due 16:23, no live time"
    }
   ],
   "line_alerts": [

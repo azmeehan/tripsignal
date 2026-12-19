@@ -4,12 +4,25 @@
  "question": "Wynyard to Hornsby, anything I should know?",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "Gives live times. Warns that alerts are two days old.",
- "must": [
-  "10:2\\d",
-  "2 days|two days|out of date|old"
+ "covers": [
+  "The trip looks fine on live times",
+  "Next train with platform and arrival",
+  "Clear warning that alerts are 2 days old, and what that means",
+  "Where to check",
+  "A later option"
  ],
- "must_not": [],
+ "answer": "**Live times look normal, but my alerts are two days old, so I could be missing new trackwork or a disruption.**\n\n**Next train:** the 10:21 am T1 to Hornsby from Wynyard platform 3 is on time and arrives at 11:03 am. It's direct.\n\n**If you miss it:** the 10:36 am from the same platform is due at 11:18 am, with no live time yet.\n\n**Before you go:** check transportnsw.info for anything recent on the T1. No alerts were stored for the line two days ago, but that doesn't tell you about today.",
+ "must": [
+  "\\b(10|10)[:.]21",
+  "\\b(11|11)[:.]03",
+  "\\b(10|10)[:.]36",
+  "platform 3\\b",
+  "(2|two) days",
+  "transportnsw\\.info"
+ ],
+ "must_not": [
+  "no (current )?(alerts|disruptions) (today|right now)"
+ ],
  "tools": {
   "feed_health": [
    {
@@ -30,7 +43,7 @@
   "plan_trip": [
    {
     "key": "Wynyard to Hornsby",
-    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- T1 to Hornsby: leave Wynyard Station, Platform 3 due 10:21, expected 10:21; arrive Hornsby Station, Platform 1 due 11:03, expected 11:03"
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- T1 to Hornsby: leave Wynyard Station, Platform 3 due 10:21, expected 10:21; arrive Hornsby Station, Platform 1 due 11:03, expected 11:03\nOption 2, 0 changes:\n- T1 to Hornsby: leave Wynyard Station, Platform 3 due 10:36, no live time; arrive Hornsby Station, Platform 1 due 11:18, no live time"
    }
   ],
   "line_alerts": [

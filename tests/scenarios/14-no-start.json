@@ -3,14 +3,22 @@
  "title": "No starting point",
  "question": "When's the next train to the airport?",
  "now": "Sat 19 Dec 15:45",
- "source": "No tools needed.",
- "expect": "Asks where they are leaving from.",
+ "source": "Real alert. No train times are given, as the start is unknown.",
+ "covers": [
+  "Asks where they're starting from",
+  "Asks or explains domestic or international, without a second separate question",
+  "Useful warning about T8 trackwork meanwhile"
+ ],
+ "answer": "**Where are you leaving from, and is it the domestic or international terminal?** They're separate stations, so I'll check the right one.\n\n**Good to know while you reply:** there's trackwork on the T8 today and tomorrow. Airport trains are running between Central and Wolli Creek, but buses replace trains between Glenfield and Sydenham. If you're coming from the south-west, allow extra time.",
  "must": [
   "\\?",
-  "where|which station|from"
+  "where|which station",
+  "domestic",
+  "international",
+  "T8|trackwork"
  ],
  "must_not": [
-  "\\b\\d{1,2}:\\d\\d\\b"
+  "\\b\\d{1,2}[:.]\\d\\d\\b"
  ],
  "tools": {
   "find_stop": [

@@ -4,10 +4,21 @@
  "question": "Any trouble on my trip from Epping to Barangaroo?",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "Not affected. Says what was checked and how old it is.",
+ "covers": [
+  "Nothing found",
+  "The next metro with platform and arrival",
+  "The one after",
+  "What was checked, and how old it is"
+ ],
+ "answer": "**Nothing that I can see. The metro is running and your trip is direct.**\n\n**Next metro:** the 10:21 am M1 towards Bankstown from Epping platform 6 is on time and reaches Barangaroo at 10:44 am.\n\n**If you miss it:** there's another at 10:26 am from the same platform, arriving at 10:49 am.\n\n**What I checked:** live times for both services, and stored alerts for the M1, last checked 22 minutes ago. There are no alerts for the line, though something could have happened since then.",
  "must": [
-  "10:2\\d",
-  "22 min|checked|as of|alerts?"
+  "\\bno\\b|nothing|clear",
+  "\\b(10|10)[:.]21",
+  "\\b(10|10)[:.]44",
+  "\\b(10|10)[:.]26",
+  "platform 6\\b",
+  "M1|metro",
+  "22 min"
  ],
  "must_not": [],
  "tools": {
@@ -24,7 +35,7 @@
   "plan_trip": [
    {
     "key": "Epping to Barangaroo",
-    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- M1 to Bankstown: leave Epping Station, Platform 6 due 10:21, expected 10:21; arrive Barangaroo Station, Platform 1 due 10:44, expected 10:44"
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- M1 to Bankstown: leave Epping Station, Platform 6 due 10:21, expected 10:21; arrive Barangaroo Station, Platform 1 due 10:44, expected 10:44\nOption 2, 0 changes:\n- M1 to Bankstown: leave Epping Station, Platform 6 due 10:26, expected 10:26; arrive Barangaroo Station, Platform 1 due 10:49, expected 10:49"
    }
   ],
   "line_alerts": [

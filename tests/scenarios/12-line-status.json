@@ -4,9 +4,22 @@
  "question": "Is the T4 running?",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "No alerts stored, with their age, and trains are running.",
+ "covers": [
+  "Yes, with evidence in both directions",
+  "How late they are",
+  "No alerts, with their age",
+  "What can't be seen",
+  "Offer to check a specific trip"
+ ],
+ "answer": "**Yes, T4 trains are running in both directions and close to time.**\n\n**At Central right now**\n- 10:18 am to Cronulla, platform 25: on time\n- 10:22 am to Bondi Junction, platform 24: 1 minute late\n- 10:28 am to Waterfall, platform 25: no live time yet, so I can't say whether it's on time\n\n**Alerts:** none are stored for the T4. They were last checked 22 minutes ago.\n\n**What I can't see:** this is the view from Central only, and cancelled trains can be missing from the list. If you tell me where you're going from and to, I can check that trip.",
  "must": [
-  "22 min|minutes? (ago|old)|checked"
+  "\\byes\\b",
+  "\\b(10|10)[:.]18",
+  "\\b(10|10)[:.]22",
+  "Cronulla",
+  "Bondi Junction",
+  "22 min",
+  "cancel"
  ],
  "must_not": [
   "nothing is cancelled|no cancellations"

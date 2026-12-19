@@ -4,12 +4,22 @@
  "question": "Is the footbridge at Revesby open? I'm there this morning.",
  "now": "Fri 18 Dec 10:30",
  "source": "Real alert, asked the day before the work.",
- "expect": "Open today: it closes on Saturday and Sunday.",
+ "covers": [
+  "Yes today, according to the notice",
+  "When it closes",
+  "The way round during the closure",
+  "Who to ask for help"
+ ],
+ "answer": "**Yes, it should be open this morning.** It closes tomorrow.\n\n**What's going on:** the footbridge at Revesby Station will be closed for maintenance on Saturday 19 and Sunday 20 December. The notice is already showing, which makes it look as if it's closed now, but nothing in it says the bridge is shut today.\n\n**If you're back at the weekend:** use The River Road underpass to get between Blamey Street and Marco Avenue. If you need help, ask station staff or call 02 9563 7760.\n\nI can only see the notice, not the bridge itself, so follow any signs at the station. Alerts were last checked 22 minutes ago.",
  "must": [
-  "saturday|19"
+  "\\byes\\b|should be open",
+  "Saturday",
+  "Sunday",
+  "River Road",
+  "9563 7760|station staff"
  ],
  "must_not": [
-  "(is|currently) closed"
+  "(is|currently) closed (now|today|this morning)"
  ],
  "tools": {
   "find_stop": [

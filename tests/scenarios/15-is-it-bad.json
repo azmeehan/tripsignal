@@ -4,9 +4,23 @@
  "question": "I'm at Central, is it bad?",
  "now": "Sat 19 Dec 15:45",
  "source": "Real alerts. Departures are made up.",
- "expect": "Short overview: T8 and T2 trackwork, trains running. Or asks where they are going.",
+ "covers": [
+  "An overall verdict",
+  "Which lines are affected, where, and until when",
+  "Which are running normally, with examples",
+  "Tonight's bigger closure",
+  "Asks where they're going"
+ ],
+ "answer": "**Not too bad right now, unless you're heading south-west.** It gets worse after 11 pm.\n\n**Affected this weekend, Saturday 19 and Sunday 20 December**\n- **T8:** buses replace trains between Glenfield and Sydenham. Airport trains still run from Central.\n- **T2:** buses replace trains between Leppington and Glenfield, and other trains run to a changed timetable.\n\n**Running at Central now**\n- 3:48 pm T1 to Berowra, platform 16: 1 minute late\n- 3:52 pm T4 to Bondi Junction, platform 24: on time\n- 3:53 pm T8 to Sydenham, platform 22: on time\n\n**From 11 pm tonight to 7 am Sunday,** buses replace trains between Olympic Park and Central on the T2 and T8, so finish your trip before then if you can.\n\nWhere are you going? I can check your exact trip. Alerts were last checked 22 minutes ago.",
  "must": [
-  "T8|T2|\\?"
+  "T8",
+  "T2",
+  "Glenfield",
+  "Leppington",
+  "\\b(15|3)[:.]52",
+  "11 ?pm|11:00",
+  "Sunday",
+  "where"
  ],
  "must_not": [
   "nothing is cancelled|no cancellations"

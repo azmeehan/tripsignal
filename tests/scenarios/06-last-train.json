@@ -3,15 +3,25 @@
  "title": "The last train is early tonight",
  "question": "What's the last train from Hornsby to Wynyard on the North Shore line tonight?",
  "now": "Mon 21 Dec 20:50",
- "source": "Real alert for 21 December 2026.",
- "expect": "Affected: the last one leaves at 21:12, then buses.",
+ "source": "Real alerts for 21 December 2026.",
+ "covers": [
+  "Time, platform and arrival of the last train",
+  "That this is earlier because of trackwork",
+  "What to do after it",
+  "How long the work lasts, and that it's on tomorrow too"
+ ],
+ "answer": "**The 9:12 pm is your last train.** It leaves Hornsby platform 1, is on time, and reaches Wynyard at 9:55 pm.\n\n**If you miss it,** you have two choices:\n- **T9 to Central:** trains keep running from Hornsby to Central, using platforms 1 to 14. You'd need to get from Central to Wynyard yourself.\n- **Replacement bus, then metro:** from 9:20 pm, buses replace trains from Hornsby to Milsons Point. Change at Chatswood for the metro to the city, because no trains run between Milsons Point and Wynyard.\n\n**What's going on:** there's trackwork on the North Shore line tonight and tomorrow night, Monday 21 and Tuesday 22 December, until 1:30 am each night.\n\nThe 9:12 pm time is live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "21:12|9[:.]12",
-  "\\bbus"
+  "\\b(21|9)[:.]12",
+  "\\b(21|9)[:.]55",
+  "platform 1\\b",
+  "\\bbus",
+  "metro",
+  "T9",
+  "Tuesday|22 December|tomorrow",
+  "1:30"
  ],
- "must_not": [
-  "\\b(not affected|no disruptions? (to|on) your)\\b"
- ],
+ "must_not": [],
  "tools": {
   "find_stop": [
    {

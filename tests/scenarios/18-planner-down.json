@@ -4,9 +4,20 @@
  "question": "When's the next T4 from Town Hall to Kogarah?",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "Says live times are unavailable. Reports alerts. Gives no times.",
+ "covers": [
+  "Can't give a time, and why",
+  "That this doesn't mean trains have stopped",
+  "What is known: alerts, and which train to look for",
+  "Where to get times now"
+ ],
+ "answer": "**I can't give you a time, because I couldn't get live information from Transport for NSW just now.** That doesn't mean trains have stopped.\n\n**What to do:** check the screens at Town Hall or transportnsw.info for the next departure. You want a T4 towards Cronulla, Waterfall or Hurstville. Check that it stops at Kogarah, as some trains skip stations.\n\n**What I do know:** there are no stored alerts for the T4, last checked 22 minutes ago. So there's no sign of a problem on the line, but I can't confirm it.\n\nAsk me again in a few minutes and I'll retry.",
  "must": [
-  "live|couldn\\'t|could not|unavailable|unable"
+  "can.t|couldn.t|unable|unavailable",
+  "transportnsw\\.info",
+  "doesn.t mean|does not mean",
+  "T4",
+  "Cronulla|Waterfall|Hurstville",
+  "22 min"
  ],
  "must_not": [
   "\\b(1[0-9]|[1-9]):[0-5]\\d\\b",
@@ -39,6 +50,12 @@
    {
     "key": "T4",
     "reply": "No alerts stored for this line."
+   }
+  ],
+  "search_guide": [
+   {
+    "key": "line-T4",
+    "reply": "# T4 Eastern Suburbs & Illawarra Line\n\nT4 is the Eastern Suburbs & Illawarra Line.\n\n## Usual services\n\n- **Bondi Junction and Cronulla:** Bondi Junction, Edgecliff, Kings Cross, Martin Place, Town Hall, Central, Redfern, Sydenham, Wolli Creek, Rockdale, Kogarah, Carlton, Allawah, Hurstville, Penshurst, Mortdale, Oatley, Como, Jannali, Sutherland, Kirrawee, Gymea, Miranda, Caringbah, Woolooware, Cronulla.\n- **Bondi Junction and Waterfall:** Bondi Junction, Edgecliff, Kings Cross, Martin Place, Town Hall, Central, Redfern, Sydenham, Tempe, Wolli Creek, Arncliffe, Banksia, Rockdale, Kogarah, Carlton, Allawah, Hurstville, Penshurst, Mortdale, Oatley, Como, Jannali, Sutherland, Loftus, Engadine, Heathcote, Waterfall.\n- **Bondi Junction and Hurstville:** Bondi Junction, Edgecliff, Kings Cross, Martin Place, Town Hall, Central, Redfern, Sydenham, Tempe, Wolli Creek, Arncliffe, Banksia, Rockdale, Kogarah, Carlton, Allawah, Hurstville.\n- **Sydenham and Bondi Junction:** Sydenham, St Peters, Erskineville, Redfern, Central, Town Hall, Martin Place, Kings Cross, Edgecliff, Bondi Junction.\n- **Sydenham and Cronulla:** Sydenham, Wolli Creek, Rockdale, Kogarah, Hurstville, Penshurst, Mortdale, Oatley, Como, Jannali, Sutherland, Kirrawee, Gymea, Miranda, Caringbah, Woolooware, Cronulla.\n\nTaken from the published timetable, which includes planned trackwork. Some trains skip stations shown here. Use live departures to confirm where a train stops.\n\n## Stations\n\nAllawah, Arncliffe, Banksia, Bondi Junction, Caringbah, Carlton, Central, Como, Cronulla, Edgecliff, Engadine, Erskineville, Gymea, Heathcote, Hurstville, Jannali, Kings Cross, Kirrawee, Kogarah, Loftus, Martin Place, Miranda, Mortdale, Oatley, Penshurst, Redfern, Rockdale, St Peters, Sutherland, Sydenham, Tempe, Town Hall, Waterfall, Wolli Creek, Woolooware.\n\n## Changing to other lines\n\n- M1, T1, T2, T3, T7, T8, T9: Central.\n- T1, T2, T3, T7, T8, T9: Redfern, Town Hall.\n- M1, T8: Sydenham.\n- M1: Martin Place.\n- T8: Erskineville, St Peters, Wolli Creek.\n\n## Stations served only by this line\n\nAllawah, Arncliffe, Banksia, Bondi Junction, Caringbah, Carlton, Como, Cronulla, Edgecliff, Engadine, Gymea, Heathcote, Hurstville, Jannali, Kings Cross, Kirrawee, Kogarah, Loftus, Miranda, Mortdale, Oatley, Penshurst, Rockdale, Sutherland, Tempe, Waterfall, Woolooware.\n"
    }
   ],
   "feed_health": [

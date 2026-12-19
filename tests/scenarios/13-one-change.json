@@ -4,10 +4,25 @@
  "question": "Best way from Cronulla to Macquarie University, leaving now?",
  "now": "Tue 12 Jan 10:15",
  "source": "Made up.",
- "expect": "One change at Sydenham. Correct times.",
+ "covers": [
+  "The route and total time",
+  "Both legs with platforms and times",
+  "Time allowed for the change",
+  "A later option",
+  "No alerts on either line"
+ ],
+ "answer": "**Take the T4 to Sydenham, then the metro.** It's one change and takes about 80 minutes.\n\n**Your trip**\n- 10:24 am T4 towards Bondi Junction from Cronulla platform 1. It's on time leaving and should reach Sydenham platform 5 at 11:03 am.\n- 11:09 am M1 towards Tallawong from Sydenham platform 1, arriving at Macquarie University at 11:43 am.\n\nYou'll have about 6 minutes to change at Sydenham.\n\n**If you miss it:** the 10:39 am T4 connects to the 11:24 am metro and arrives at 11:58 am.\n\n**Anything wrong?** There are no stored alerts for the T4 or M1, last checked 22 minutes ago. Train times are live.",
  "must": [
   "Sydenham",
-  "10:2[0-9]"
+  "\\b(10|10)[:.]24",
+  "\\b(11|11)[:.]03",
+  "\\b(11|11)[:.]09",
+  "\\b(11|11)[:.]43",
+  "\\b(10|10)[:.]39",
+  "platform 1\\b",
+  "platform 5\\b",
+  "T4",
+  "M1|metro"
  ],
  "must_not": [],
  "tools": {
@@ -24,7 +39,7 @@
   "plan_trip": [
    {
     "key": "Cronulla to Macquarie University",
-    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 1 changes:\n- T4 to Bondi Junction: leave Cronulla Station, Platform 1 due 10:24, expected 10:24; arrive Sydenham Station, Platform 5 due 11:02, expected 11:03\n- M1 to Tallawong: leave Sydenham Station, Platform 1 due 11:09, expected 11:09; arrive Macquarie University Station, Platform 2 due 11:43, expected 11:43"
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 1 changes:\n- T4 to Bondi Junction: leave Cronulla Station, Platform 1 due 10:24, expected 10:24; arrive Sydenham Station, Platform 5 due 11:02, expected 11:03\n- M1 to Tallawong: leave Sydenham Station, Platform 1 due 11:09, expected 11:09; arrive Macquarie University Station, Platform 2 due 11:43, expected 11:43\nOption 2, 1 changes:\n- T4 to Bondi Junction: leave Cronulla Station, Platform 1 due 10:39, expected 10:39; arrive Sydenham Station, Platform 5 due 11:17, expected 11:17\n- M1 to Tallawong: leave Sydenham Station, Platform 1 due 11:24, expected 11:24; arrive Macquarie University Station, Platform 2 due 11:58, expected 11:58"
    }
   ],
   "line_alerts": [

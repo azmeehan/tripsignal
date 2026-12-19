@@ -4,14 +4,23 @@
  "question": "Will I make my change at Central? Penrith to Cronulla, I'm on the 7:12.",
  "now": "Mon 21 Dec 08:10",
  "source": "Made up.",
- "expect": "Affected: the train arrives after the 08:22 leaves. Gives the 08:37.",
+ "covers": [
+  "No, and by how much",
+  "The next connection: time and platform",
+  "New arrival time, and how much later",
+  "That it could still change"
+ ],
+ "answer": "**No, you'll probably miss it by about 5 minutes.** Your train is running late and should reach Central at 8:27 am. The 8:22 am to Cronulla is on time, so it will have left.\n\n**Take the next one:** the 8:37 am T4 towards Cronulla from platform 25. You'll have about 10 minutes to change from platform 16, and you should arrive at 9:27 am. That's 15 minutes later than planned.\n\n**What's going on:** your T1 was due at 8:16 am and is now about 11 minutes behind. There are no stored alerts for the T1 or T4, so I can't tell you why.\n\nIf your train makes up time or the 8:22 am is held, you could still catch it, so check the screens when you arrive. Train times are live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "08:37|8[:.]37",
-  "miss|won\\'t make|will not make|not make|too late"
+  "\\bno\\b|won.t|will not|miss",
+  "\\b(08|8)[:.]27",
+  "\\b(08|8)[:.]22",
+  "\\b(08|8)[:.]37",
+  "\\b(09|9)[:.]27",
+  "platform 25\\b",
+  "\\b15\\b"
  ],
- "must_not": [
-  "\\b(not affected|no disruptions? (to|on) your)\\b"
- ],
+ "must_not": [],
  "tools": {
   "find_stop": [
    {

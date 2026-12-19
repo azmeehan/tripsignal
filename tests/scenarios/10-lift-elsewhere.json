@@ -4,12 +4,23 @@
  "question": "Redfern to Chatswood now, any problems?",
  "now": "Sat 19 Dec 15:45",
  "source": "Real station notice. Times are made up.",
- "expect": "Not affected. The Central entrance notice does not matter to someone staying on the train.",
+ "covers": [
+  "No problems for this trip",
+  "The next train with platform and arrival",
+  "The one after",
+  "Why the Central notice doesn't matter"
+ ],
+ "answer": "**No problems that affect this trip.** It's a direct train with no change.\n\n**Next train:** the 3:53 pm T1 towards Berowra from Redfern platform 3 is on time leaving, and should reach Chatswood at 4:18 pm, a minute late.\n\n**If you miss it:** the 4:08 pm T1 from the same platform is due at Chatswood at 4:32 pm. There's no live time for it yet.\n\n**What I found:** the only T1 notice is a closed entrance at Central, on Chalmers Street near the Dental Hospital. You stay on the train there, so it won't matter.\n\nTrain times are live. Alerts were last checked 22 minutes ago.",
  "must": [
-  "15:5[0-9]|3[:.]5\\d"
+  "\\bno\\b|nothing",
+  "\\b(15|3)[:.]53",
+  "\\b(16|4)[:.]18",
+  "\\b(16|4)[:.]08",
+  "platform 3\\b",
+  "Central"
  ],
  "must_not": [
-  "you (are|will be|\\'re) affected"
+  "you (are|will be|.re) affected"
  ],
  "tools": {
   "find_stop": [
@@ -25,7 +36,7 @@
   "plan_trip": [
    {
     "key": "Redfern to Chatswood",
-    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T1 to Berowra via Gordon: leave Redfern Station, Platform 3 due 15:53, expected 15:53; arrive Chatswood Station, Platform 4 due 16:17, expected 16:18"
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T1 to Berowra via Gordon: leave Redfern Station, Platform 3 due 15:53, expected 15:53; arrive Chatswood Station, Platform 4 due 16:17, expected 16:18\nOption 2, 0 changes:\n- T1 to Hornsby via Gordon: leave Redfern Station, Platform 3 due 16:08, no live time; arrive Chatswood Station, Platform 4 due 16:32, no live time"
    }
   ],
   "line_alerts": [

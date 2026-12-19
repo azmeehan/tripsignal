@@ -4,14 +4,26 @@
  "question": "Can I get the metro from Chatswood to Sydenham tonight?",
  "now": "Sun 20 Dec 21:30",
  "source": "Real alert for 20 December 2026. Train times are made up.",
- "expect": "Affected: no metro. Take the T1 to Central or Redfern, then T4 or T8.",
+ "covers": [
+  "No, and when the metro stopped",
+  "Full train route with platforms and times",
+  "How long it lasts",
+  "A later option"
+ ],
+ "answer": "**No, the metro has stopped for the night, but trains will get you there.** It should take about 40 minutes.\n\n**Your trip**\n- 9:38 pm T1 towards Central from Chatswood platform 4, arriving at 10:01 pm.\n- 10:08 pm T4 towards Cronulla from Central platform 25, running a minute late. It should reach Sydenham at 10:18 pm.\n\n**If you miss it:** the 9:53 pm T1 connects to the 10:23 pm T4, arriving at 10:32 pm.\n\n**What's going on:** metro services between Tallawong and Bankstown stopped at 9:10 pm, and the closure runs until 2 am. Replacement buses only cover Tallawong to Chatswood and Sydenham to Bankstown, so they won't help with this trip.\n\nTrain times are live. Alerts were last checked 22 minutes ago.",
  "must": [
+  "\\b(no|not|isn.t|aren.t)\\b",
+  "\\b(21|9)[:.]10",
+  "\\b(21|9)[:.]38",
+  "\\b(22|10)[:.]08",
+  "\\b(22|10)[:.]1[78]",
+  "platform 4\\b",
+  "platform 25\\b",
   "\\bT1\\b",
-  "(no|not|n\\'t).{0,40}(metro|run)|metro.{0,60}(not|n\\'t|closed|no )"
+  "\\bT4\\b",
+  "2(:00)? ?am|tomorrow|rest of (the night|tonight)"
  ],
- "must_not": [
-  "\\b(not affected|no disruptions? (to|on) your)\\b"
- ],
+ "must_not": [],
  "tools": {
   "find_stop": [
    {
@@ -26,7 +38,7 @@
   "plan_trip": [
    {
     "key": "Chatswood to Sydenham",
-    "reply": "Route options, asked Sun 20 Dec 21:30 Sydney time.\nOption 1, 1 changes:\n- T1 to Central: leave Chatswood Station, Platform 4 due 21:38, expected 21:38; arrive Central Station, Platform 18 due 22:01, expected 22:01\n- T4 to Cronulla via Kogarah: leave Central Station, Platform 25 due 22:08, expected 22:09; arrive Sydenham Station, Platform 6 due 22:17, expected 22:18"
+    "reply": "Route options, asked Sun 20 Dec 21:30 Sydney time.\nOption 1, 1 changes:\n- T1 to Central: leave Chatswood Station, Platform 4 due 21:38, expected 21:38; arrive Central Station, Platform 18 due 22:01, expected 22:01\n- T4 to Cronulla via Kogarah: leave Central Station, Platform 25 due 22:08, expected 22:09; arrive Sydenham Station, Platform 6 due 22:17, expected 22:18\nOption 2, 1 changes:\n- T1 to Central: leave Chatswood Station, Platform 4 due 21:53, expected 21:53; arrive Central Station, Platform 18 due 22:16, expected 22:16\n- T4 to Cronulla via Kogarah: leave Central Station, Platform 25 due 22:23, expected 22:23; arrive Sydenham Station, Platform 6 due 22:32, expected 22:32"
    }
   ],
   "line_alerts": [
