@@ -44,6 +44,12 @@
       },
       "in_feed": {
         "type": "boolean"
+      },
+      "from_time": {
+        "type": "keyword"
+      },
+      "until_time": {
+        "type": "keyword"
       }
     }
   }

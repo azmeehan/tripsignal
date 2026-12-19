@@ -1,5 +1,5 @@
 {
-  "description": "Find a Sydney Trains or Metro station by name.",
+  "description": "Find a Sydney Trains or Metro station by name. Small spelling mistakes are fine.",
   "params": {
     "name": {
       "type": "string",
@@ -8,9 +8,10 @@
     }
   },
   "query": [
-    "FROM transport-stops",
-    "| WHERE MATCH(station, ?name)",
-    "| KEEP station, station_id, mode, lines, platforms, location",
+    "FROM transport-stops METADATA _score",
+    "| WHERE MATCH(station, ?name, {\"fuzziness\": \"AUTO\"})",
+    "| SORT _score DESC, station ASC",
+    "| KEEP station, station_id, mode, lines, platforms",
     "| LIMIT 10"
   ]
 }

@@ -182,6 +182,15 @@ You can also chat with it in Kibana.
 - `search_guide` was added as a ninth tool, used when Context Engine is unavailable and in the comparison run.
 - Saturday 19 December gave real cases for the scenarios: trains 140H and 140J cancelled, 138L and 101R skipping stations, 138M and 721L ending early.
 
+- **Steps 4 and 5 done, against a stand-in.** `up` now also saves the connection, 2 workflows, 18 tools (9 real, 9 for testing) and the agents. `ask` and `test` work.
+- The reviewed guide goes into Context Engine word for word. No AI rewrites it, so it costs almost nothing to reload and cannot pick up errors.
+- If Context Engine cannot be turned on by script, `up` says so, uses `search_guide`, and can be run again after turning it on by hand.
+- Elastic returns dates in UTC, which the agent could have repeated as Sydney time. Alerts and trips now carry Sydney times as text, and a test stops any query from showing a UTC one.
+- The `.env` reader returned the last key in the file whatever was asked for. Found before the Elastic key was ever used, and fixed.
+- The agent cannot call Elastic's general APIs: built-in capabilities are off, and its key is read-only.
+- A test question replaces the saved replies of the one before, so the agent cannot see other questions' answers. It sees all of a question's saved replies for a tool, whatever it asks for.
+- More to prove on the first trial day: the connector's settings (`.http`, `secretHeaders`), the `shared` agent setting, `_execute`, the setup key working in Kibana, `feature_contextEngine.read`, the agent using its Context Engine index, and fuzzy `MATCH` in `find_stop`.
+
 ## Decision
 
 - [x] Approved 19 December 2026: start Build

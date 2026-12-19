@@ -10,11 +10,50 @@
   "workflow_tools": {
     "departures": {
       "workflow": "departures",
-      "description": "Live departures from one station: due and expected times, line, destination, platform. Needs a station ID from find_stop."
+      "description": "Live departures from one station: due and expected times, line, destination, platform. Needs a station ID from find_stop.",
+      "params": {
+        "station_id": {
+          "type": "string",
+          "description": "Station ID from find_stop, such as 200060 for Central",
+          "example": "200060"
+        },
+        "line": {
+          "type": "string",
+          "description": "Only this line, such as T1. Leave empty for all lines",
+          "default": ""
+        }
+      }
     },
     "plan_trip": {
       "workflow": "plan_trip",
-      "description": "Live route options between two stations, with changes, times and platforms. Needs station IDs from find_stop. Use this for any question about getting from one place to another."
+      "description": "Live route options between two stations, with changes, times and platforms. Needs station IDs from find_stop. Use this for any question about getting from one place to another.",
+      "params": {
+        "origin_id": {
+          "type": "string",
+          "description": "Station ID from find_stop",
+          "example": "215020"
+        },
+        "destination_id": {
+          "type": "string",
+          "description": "Station ID from find_stop",
+          "example": "200060"
+        },
+        "timing": {
+          "type": "string",
+          "description": "dep to leave after the time, arr to arrive before it",
+          "default": "dep"
+        },
+        "date": {
+          "type": "string",
+          "description": "Sydney date as YYYYMMDD. Leave out for today",
+          "default": ""
+        },
+        "time": {
+          "type": "string",
+          "description": "Sydney time as HHMM on a 24-hour clock. Leave out for now",
+          "default": ""
+        }
+      }
     }
   },
   "query_tools": [

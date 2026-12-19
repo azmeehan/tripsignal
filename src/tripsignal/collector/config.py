@@ -41,8 +41,8 @@ def read_key(root: Path, name: str = "TFNSW_API_KEY") -> str:
     env = root / ".env"
     if not key and env.exists():
         for line in env.read_text().splitlines():
-            name, sep, value = line.partition("=")
-            if sep and name.strip().removeprefix("export ").strip() == name:
+            label, sep, value = line.partition("=")
+            if sep and label.strip().removeprefix("export ").strip() == name:
                 key = value
     key = key.strip().strip("\"'").strip()
     if key.lower().startswith("apikey "):

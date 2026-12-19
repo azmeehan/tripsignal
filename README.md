@@ -68,12 +68,18 @@ Not needed until the trial starts. Until then, check that your data would load:
 
 | Command | Does |
 |---|---|
-| `./tripsignal up` | Creates the Elastic project, loads the data and checks it. Asks before creating anything |
+| `./tripsignal up` | Creates the Elastic project and the agent, loads the data and checks it all. Asks before creating anything. Run it again after changing a file in `elastic/` |
+| `./tripsignal ask "..."` | Asks the agent a question. Add `--more` to follow up the last one |
+| `./tripsignal test` | Asks the 20 test questions, checks the answers and writes a report. `--only 1 4 20` asks just those; `--context` uses Context Engine |
 | `./tripsignal load` | Sends anything new |
 | `./tripsignal elastic` | Shows the project and what is in it |
 | `./tripsignal down` | Deletes the project, after you type its name |
 
 `up` and `down` need an Elastic Cloud API key in `.env`, on a line starting `ELASTIC_CLOUD_API_KEY=`. `up` can be run again if it stops part way.
+
+You can also chat with the agent in Kibana, Elastic's web app; `up` prints the address. `ask` and `test` use AI tokens, which the trial covers up to its limit.
+
+Test questions use saved replies, so the right answers never change. The reports are in `data/agent/`, with each answer next to its model answer.
 
 The agent's background knowledge is in `elastic/guide/`. `./tripsignal guide` rewrites the ten line guides from the latest timetable. `places.md`, `questions.md` and `limits.md` are written by hand.
 

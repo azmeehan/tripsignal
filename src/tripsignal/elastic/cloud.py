@@ -15,8 +15,12 @@ READY_SECONDS, POLL_SECONDS = 900, 5
 
 LOADER = {"tripsignal": {"cluster": [], "indices": [
     {"names": ["transport-*"], "privileges": ["write", "view_index_metadata"]}]}}
-READER = {"tripsignal": {"cluster": [], "indices": [
-    {"names": ["transport-*"], "privileges": ["read", "view_index_metadata"]}]}}
+# Can read the data and talk to the agent. Cannot write, or change the agent.
+READER = {"tripsignal": {"cluster": ["monitor_inference"], "indices": [
+    {"names": ["transport-*", "ai-index-idx-tripsignal-guide"], "privileges": ["read", "view_index_metadata"]}],
+    "applications": [{"application": "kibana-.kibana", "resources": ["space:default"], "privileges": [
+        "feature_agentBuilder.read", "feature_actions.read", "feature_workflowsManagement.read",
+        "feature_workflowsManagement.workflow_execute", "feature_contextEngine.read"]}]}}
 
 
 class Record:
@@ -102,8 +106,13 @@ def wait_login(es: Client, say) -> None:
             time.sleep(POLL_SECONDS)
 
 
-def make_key(es: Client, name: str, role: dict) -> str:
-    return es.send("POST", "/_security/api_key", {"name": name, "role_descriptors": role}, retry=False)["encoded"]
+def make_key(es: Client, name: str, role: dict, **more) -> str:
+    return es.send("POST", "/_security/api_key", {"name": name, "role_descriptors": role, **more}, retry=False)["encoded"]
+
+
+def kibana_admin(es: Client, project: dict) -> Client:
+    """A setup key with the administrator's rights. It expires in an hour and is never saved."""
+    return Client(project["endpoints"]["kibana"], f"ApiKey {make_key(es, 'tripsignal-setup', {}, expiration='1h')}", kibana=True)
 
 
 def age_days(record: dict) -> float:

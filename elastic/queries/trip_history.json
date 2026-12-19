@@ -1,5 +1,5 @@
 {
-  "description": "How one train run went on earlier days.",
+  "description": "How one train run went on earlier days. Times are Sydney time.",
   "params": {
     "run": {
       "type": "string",
@@ -10,7 +10,7 @@
   "query": [
     "FROM transport-trips",
     "| WHERE run == ?run",
-    "| KEEP service_date, line, origin, destination, planned_destination, skipped_stations, depart_due, status, delay_seconds, max_delay_seconds",
+    "| KEEP service_date, line, origin, destination, planned_destination, skipped_stations, departs, status, delay_seconds, max_delay_seconds",
     "| SORT service_date DESC",
     "| LIMIT 20"
   ]

@@ -71,7 +71,10 @@ def test_workflows_follow_elastics_rules():
         assert flow["steps"][0]["connector-id"] == "tripsignal-tfnsw"
         assert "apikey" not in json.dumps(flow).lower()
         used = set(re.findall(r"inputs\.(\w+)", json.dumps(flow)))
-        assert used == {i["name"] for i in flow["triggers"][0]["inputs"]}, name
+        inputs = {i["name"]: i for i in flow["triggers"][0]["inputs"]}
+        assert used == set(inputs), name
+        params = next(t["params"] for t in SETTINGS["workflow_tools"].values() if t["workflow"] == name)
+        assert {k: "default" in p for k, p in params.items()} == {k: not i.get("required", False) for k, i in inputs.items()}
     assert {t["workflow"] for t in SETTINGS["workflow_tools"].values()} == set(FLOWS)
 
 

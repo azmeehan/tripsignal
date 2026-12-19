@@ -68,6 +68,9 @@
       },
       "planned_destination": {
         "type": "keyword"
+      },
+      "departs": {
+        "type": "keyword"
       }
     }
   }

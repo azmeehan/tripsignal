@@ -1,5 +1,5 @@
 {
-  "description": "Alerts for a line that are in force or start within the next 24 hours. Use this for any trip today. The dates in the text matter more than starts and ends: trackwork can be under way before an alert's start time.",
+  "description": "Alerts for a line that are in force or start within the next 24 hours. Use this for any trip today. The dates in the text matter more than from_time and until_time: trackwork can be under way before an alert's start time. Times are Sydney time. No until_time means no end date was given.",
   "params": {
     "line": {
       "type": "string",
@@ -11,8 +11,9 @@
     "FROM transport-alerts",
     "| WHERE in_feed == true AND MATCH(lines, ?line)",
     "    AND (starts IS NULL OR starts <= NOW() + 24 hours) AND (ends IS NULL OR ends > NOW())",
-    "| KEEP alert_id, title, text, starts, ends, lines, stations, last_seen",
+    "| KEEP title, text, from_time, until_time, lines, stations, starts",
     "| SORT starts DESC",
-    "| LIMIT 20"
+    "| LIMIT 20",
+    "| DROP starts"
   ]
 }

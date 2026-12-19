@@ -1,7 +1,9 @@
-"""Commands: up, load, elastic, down."""
+"""Commands: up, load, elastic, down, ask, test."""
+import json
 import sys
 from datetime import datetime
 
+from tripsignal.agent import chat, setup
 from tripsignal.collector.config import Config, read_key
 
 from . import cloud
@@ -10,8 +12,17 @@ from .http import Client, ElasticError
 from .load import Pending, dry_run, guide, load, load_guide, read_state
 
 
+COMMANDS = ("up", "load", "elastic", "down", "ask", "test")
+
+
 def add_commands(sub) -> None:
-    sub.add_parser("up", help="create the Elastic project and load the data")
+    sub.add_parser("up", help="create the Elastic project and agent, and load the data")
+    q = sub.add_parser("ask", help="ask the agent a question")
+    q.add_argument("question", nargs="+")
+    q.add_argument("--more", action="store_true", help="follow up the last question")
+    t = sub.add_parser("test", help="ask the agent the 20 test questions and check its answers")
+    t.add_argument("--only", nargs="+", type=int, metavar="N", help="only these question numbers")
+    t.add_argument("--context", action="store_true", help="use the agent that has Context Engine")
     sub.add_parser("load", help="send new clean data to Elastic").add_argument(
         "--dry-run", action="store_true", help="check and measure the data without contacting Elastic")
     sub.add_parser("elastic", help="show the Elastic project and what is in it")
@@ -20,7 +31,7 @@ def add_commands(sub) -> None:
 
 def run(cfg: Config, a) -> int:
     try:
-        return {"up": up, "load": send, "elastic": status, "down": down}[a.cmd](cfg, a)
+        return {"up": up, "load": send, "elastic": status, "down": down, "ask": chat.ask, "test": chat.test}[a.cmd](cfg, a)
     except ElasticError as e:
         print(f"Elastic: {e}", file=sys.stderr)
         return 1
@@ -79,9 +90,9 @@ def up(cfg: Config, a) -> int:
     print(f"Project {record['name']} ({record['id']})")
     cloud.wait_ready(api, record["id"], print)
 
+    es = cloud.admin(api, record)
+    cloud.wait_login(es, print)
     if "reader_key" not in record:
-        es = cloud.admin(api, record)
-        cloud.wait_login(es, print)
         for index, body in mappings(cfg.root).items():
             try:
                 es.send("PUT", f"/{index}", body)
@@ -93,7 +104,14 @@ def up(cfg: Config, a) -> int:
         book.write(record)
         print("Indices and limited keys created.")
     code = send(cfg, None)
-    return checks(cfg, record) or code
+    print("Agent")
+    record["agent"] = {"context": setup.install(cfg, es, cloud.kibana_admin(es, record), print)}
+    book.write(record)
+    code = checks(cfg, record) or code
+    if not code:
+        print('Try: ./tripsignal ask "When is the next train from Central to Parramatta?"')
+        print(f"Or chat in your browser: {record['endpoints']['kibana']}")
+    return code
 
 
 def _clean_ready(cfg: Config) -> bool:
@@ -162,6 +180,14 @@ def checks(cfg: Config, record: dict) -> int:
             result(True, f"query {name}: {len(rows)} rows")
         except ElasticError as e:
             result(False, f"query {name}: {e}")
+    kibana = Client(record["endpoints"]["kibana"], f"ApiKey {record['reader_key']}", kibana=True)
+    for name, t in setup.settings(cfg.root)["workflow_tools"].items():      # a real request to TfNSW, with no AI
+        try:
+            reply = json.dumps(kibana.send("POST", "/api/agent_builder/tools/_execute", {
+                "tool_id": name, "tool_params": {k: p["example"] for k, p in t["params"].items() if "example" in p}}, timeout=90))
+            result("Sydney time" in reply, f"tool {name}" + ("" if "Sydney time" in reply else f": no live answer. It said {reply[:300]}"))
+        except ElasticError as e:
+            result(False, f"tool {name}: {e}")
     try:
         es.send("POST", "/transport-routes/_doc/should-fail", {"line": "X"}, retry=False)
         result(False, "the reader key was able to write")
@@ -180,7 +206,7 @@ def status(cfg: Config, a) -> int:
     print(f"Project {record['name']} ({record['id']}) in {record['region']}, {days:.1f} days old")
     if days > 11:
         print("The free trial lasts 14 days. Run ./tripsignal down before it ends if you are finished.")
-    if "reader_key" not in record:
+    if "agent" not in record:
         print("Setup has not finished. Run ./tripsignal up.")
         return 1
     es = _es(record, "reader_key")

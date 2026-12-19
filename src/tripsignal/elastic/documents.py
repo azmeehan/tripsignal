@@ -2,6 +2,7 @@
 import json
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 INDICES = ("transport-routes", "transport-stops", "transport-alerts", "transport-line-days",
            "transport-trips", "transport-feed-status")
@@ -32,13 +33,20 @@ def shape(index: str, doc: dict) -> list[tuple[str, dict]]:
             doc["origin"] = stops[0]["station"]
             doc["depart_due"] = stops[0].get("depart_due") or stops[0].get("arrive_due")
             doc["arrive_due"] = stops[-1].get("arrive_due")
+            doc["departs"] = sydney(doc["depart_due"])
     elif index == "transport-alerts":
         # One document per period, so "in force now" can be asked in a simple query.
         doc["alert_id"] = key
         periods = doc.pop("periods") or [{"start": None, "end": None}]
-        return [(f"{key}_{i}", _tidy({**doc, "period": i, "starts": p["start"], "ends": p["end"]}))
+        return [(f"{key}_{i}", _tidy({**doc, "period": i, "starts": p["start"], "ends": p["end"],
+                                   "from_time": sydney(p["start"]), "until_time": sydney(p["end"])}))
                 for i, p in enumerate(periods)]
     return [(key, _tidy(doc))]
+
+
+def sydney(when: str | None) -> str | None:
+    """The time as people here would say it. Elastic returns dates in UTC, which an agent could repeat by mistake."""
+    return f"{datetime.fromisoformat(when).astimezone(ZoneInfo('Australia/Sydney')):%a %d %b %Y %H:%M}" if when else None
 
 
 def _tidy(doc: dict) -> dict:

@@ -29,11 +29,11 @@ class Client:
     def __repr__(self) -> str:
         return f"Client({self.base})"
 
-    def send(self, method: str, path: str, body=None, retry: bool = True, timeout: int = 60):
+    def send(self, method: str, path: str, body=None, retry: bool = True, timeout: int = 60, headers=None):
         """Return the decoded reply. Only requests that are safe to repeat should use retry."""
         ndjson = isinstance(body, bytes)
         data = body if ndjson or body is None else json.dumps(body).encode()
-        headers = {"Authorization": self.auth, "Accept": "application/json", "User-Agent": "TripSignal/0.1"}
+        headers = {"Authorization": self.auth, "Accept": "application/json", "User-Agent": "TripSignal/0.1"} | (headers or {})
         if data is not None:
             headers["Content-Type"] = "application/x-ndjson" if ndjson else "application/json"
         if self.kibana:

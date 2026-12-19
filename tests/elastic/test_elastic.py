@@ -14,7 +14,7 @@ from tripsignal.elastic import cloud, http, load
 from tripsignal.elastic import main as commands
 from tripsignal.elastic.documents import INDICES, mappings, problems, queries, shape
 
-ROOT, CLOUD_KEY, PASSWORD = Path(__file__).parents[2], "CLOUD-SECRET-1", "ADMIN-SECRET-2"
+ROOT, CLOUD_KEY, PASSWORD, TFNSW_KEY = Path(__file__).parents[2], "CLOUD-SECRET-1", "ADMIN-SECRET-2", "TFNSW-SECRET-3"
 
 
 class Elastic(ThreadingHTTPServer):
@@ -24,6 +24,7 @@ class Elastic(ThreadingHTTPServer):
     def __init__(self):
         self.projects, self.indices, self.docs, self.keys, self.calls = {}, {}, {}, {}, []
         self.fail, self.lock, self.phases = [], threading.Lock(), ["initializing", "initialized"]
+        self.saved, self.context, self.reply = {}, True, None
         super().__init__(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server_port}"
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -34,7 +35,54 @@ class Elastic(ThreadingHTTPServer):
             return self.fail.pop(0)[1], {"error": {"reason": "asked to fail"}}
         if path.startswith("/api/v1/serverless"):
             return self.cloud(method, path, auth, body) if auth == f"ApiKey {CLOUD_KEY}" else (401, {})
+        if path.startswith(("/api/", "/internal/")):
+            return self.kibana(method, path, auth, body)
         return self.search(method, path.partition("?")[0], auth, body)
+
+    def kibana(self, method, path, auth, body):
+        """The documented rules we rely on. Real Elastic may differ; the first trial day proves it."""
+        rights = self.keys.get(auth)
+        if rights is None:
+            return 401, {"message": "needs an API key"}
+        if path.endswith("/tools/_execute"):
+            assert "feature_workflowsManagement.workflow_execute" in rights or "all" in rights
+            assert self.saved[f"/api/agent_builder/tools/{body['tool_id']}"]["type"] == "workflow"
+            return 200, {"results": [{"type": "other", "data": {"text": "asked Sat 19 Dec 13:27 Sydney time."}}]}
+        if path.endswith("/converse"):
+            assert "feature_agentBuilder.read" in rights and f"/api/agent_builder/agents/{body['agent_id']}" in self.saved
+            return 200, self.reply(body)
+        if "all" not in rights:
+            return 403, {"message": "not allowed"}
+        if path == "/internal/kibana/settings":
+            return (200, {}) if self.context else (400, {"message": "Context Engine cannot be turned on"})
+        if path.startswith("/api/context_engine/ai_index/"):
+            assert set(body) == {"description", "dest", "automations", "sources"} and body["dest"]["value"] in self.indices
+            self.saved[path] = body
+            return 200, {}
+        if method == "POST" and not path.startswith("/api/actions/"):
+            key = body.pop("id")
+            path = f"{path}/{key}"
+        if method == "GET":
+            return (200, self.saved[path]) if path in self.saved else (404, {"message": "not found"})
+        assert (method == "PUT") == (path in self.saved), f"{method} {path}"
+        fields = {"actions": {"name", "config", "secrets"}, "workflows": {"yaml"},
+                  "tools": {"description", "tags", "configuration"},
+                  "agents": {"name", "description", "labels", "configuration"}}[
+                      path.split("/")[3 if path.startswith("/api/agent_builder") else 2]]
+        extra = {"actions": {"connector_type_id"}, "tools": {"type"}, "agents": {"access_control"}}
+        kind = path.split("/")[3 if path.startswith("/api/agent_builder") else 2]
+        assert set(body) == fields | (extra.get(kind, set()) if method == "POST" else set()), path
+        if kind == "tools":
+            c = body["configuration"]
+            if "query" in c:
+                assert set(re.findall(r"\?(\w+)", c["query"])) == set(c["params"]), path
+            else:
+                assert f"/api/workflows/workflow/{c['workflow_id']}" in self.saved
+        if kind == "agents":
+            for t in body["configuration"]["tools"][0]["tool_ids"]:
+                assert f"/api/agent_builder/tools/{t}" in self.saved, t
+        self.saved[path] = self.saved.get(path, {}) | body
+        return 200, body
 
     def cloud(self, method, path, auth, body):
         if path.endswith("/regions"):
@@ -68,10 +116,15 @@ class Elastic(ThreadingHTTPServer):
         if path == "/":
             return 200, {}
         if path == "/_security/api_key":
-            rule, = body["role_descriptors"]["tripsignal"]["indices"]
-            assert rule["names"] == ["transport-*"]
             token = f"key-{len(self.keys)}"
-            self.keys[f"ApiKey {token}"] = set(rule["privileges"])
+            if body["role_descriptors"]:
+                role = body["role_descriptors"]["tripsignal"]
+                assert all(n.startswith(("transport-", "ai-index-idx-tripsignal")) for n in role["indices"][0]["names"])
+                self.keys[f"ApiKey {token}"] = {*role["indices"][0]["privileges"], *(
+                    p for app in role.get("applications", []) for p in app["privileges"])}
+            else:
+                assert body["expiration"] == "1h"
+                self.keys[f"ApiKey {token}"] = {"all"}
             return 200, {"encoded": token}
         if path == "/_query":
             return 200, {"columns": [{"name": "line"}], "values": [["T1"]]}
@@ -110,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
     def handle_any(self):
         raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         body = raw if "ndjson" in (self.headers.get("Content-Type") or "") else json.loads(raw or b"null")
+        if self.path.startswith(("/api/actions", "/api/workflows", "/api/agent", "/api/context", "/internal")):
+            assert self.headers.get("kbn-xsrf") == "true"
         with self.server.lock:
             status, reply = self.server.answer(self.command, self.path, self.headers.get("Authorization"), body)
         data = b"" if reply is None else json.dumps(reply).encode()
@@ -158,7 +213,8 @@ def elastic(monkeypatch):
 def root(tmp_path, monkeypatch):
     for name in ("config", "elastic"):
         shutil.copytree(ROOT / name, tmp_path / name)
-    (tmp_path / ".env").write_text(f"TFNSW_API_KEY=x\nELASTIC_CLOUD_API_KEY={CLOUD_KEY}\n")
+    shutil.copytree(ROOT / "tests/scenarios", tmp_path / "tests/scenarios")
+    (tmp_path / ".env").write_text(f"TFNSW_API_KEY={TFNSW_KEY}\nELASTIC_CLOUD_API_KEY={CLOUD_KEY}\n")
     monkeypatch.delenv("ELASTIC_CLOUD_API_KEY", raising=False)
     put(tmp_path, "transport-trips", trip("101A"), trip("102B"), trip("101A", "cancelled"))
     put(tmp_path, "transport-alerts", alert("w", "2026-12-18T00:00:00Z", "2026-12-19T00:00:00Z"))
@@ -174,7 +230,7 @@ def go(root, monkeypatch, capsys):
         monkeypatch.setattr("builtins.input", lambda prompt="": next(replies))
         code = main(["--root", str(root), *args])
         out = "".join(capsys.readouterr())
-        assert CLOUD_KEY not in out and PASSWORD not in out and "key-" not in out
+        assert CLOUD_KEY not in out and PASSWORD not in out and TFNSW_KEY not in out and "key-" not in out
         return code, out
     return command
 
@@ -182,7 +238,7 @@ def go(root, monkeypatch, capsys):
 def test_up_loads_the_latest_version_and_passes_its_checks(elastic, root, go):
     code, out = go("up", answers=["yes"])
     assert code == 0 and "Everything works." in out and "aws-ap-southeast-2" in out
-    assert set(elastic.indices) == {*INDICES, "transport-guide"} and len(elastic.docs["transport-guide"]) == 13
+    assert set(elastic.indices) == {*INDICES, "transport-guide", "transport-frozen", "ai-index-idx-tripsignal-guide"} and len(elastic.docs["transport-guide"]) == 13
     assert len(elastic.docs["transport-trips"]) == 2
     stored = elastic.docs["transport-trips"]["20261218_101A.1"]
     assert stored["status"] == "cancelled" and stored["run"] == "101A" and stored["stations"] == ["Central", "Redfern"]
@@ -197,7 +253,8 @@ def test_up_needs_a_yes(elastic, go):
 
 
 @pytest.mark.parametrize("where,status", [
-    ("/status", 400), ("_reset-credentials", 400), ("PUT /transport-trips", 400), ("api_key", 500), ("_bulk", 400)])
+    ("/status", 400), ("_reset-credentials", 400), ("PUT /transport-trips", 400), ("api_key", 500), ("_bulk", 400), ("api/actions", 400),
+    ("api/workflows", 500), ("POST /api/agent_builder/tools", 400), ("POST /api/agent_builder/agents", 400)])
 def test_up_carries_on_after_stopping_anywhere(elastic, go, where, status):
     elastic.fail = [(where, status)]
     assert go("up", answers=["yes"])[0] == 1
@@ -287,6 +344,18 @@ def test_dry_run_finds_problems_without_elastic(root, go):
     put(root, "transport-trips", trip("108H") | {"delay_seconds": "late"})
     code, out = go("load", "--dry-run")
     assert code == 1 and "delay_seconds: 'late' is not a valid integer" in out
+
+
+def test_times_reach_the_agent_in_sydney_time():
+    (_, doc), = shape("transport-alerts", alert("x", "2026-12-19T12:00:00Z"))
+    assert doc["from_time"] == "Sat 19 Dec 2026 23:00" and "until_time" not in doc
+    (_, t), = shape("transport-trips", trip("1A"))
+    assert t["departs"] == "Fri 18 Dec 2026 20:00"
+    for name, q in queries(ROOT).items():       # dates come back in UTC, so no query may show one
+        kept = q["query"][-1] if "KEEP" in q["query"][-1] else next((x for x in q["query"] if "KEEP" in x), "")
+        fields = set(re.findall(r"\w+", kept)) - ({"starts"} if "| DROP starts" in q["query"] else set())
+        dates = {f for m in mappings(ROOT).values() for f, p in m["mappings"]["properties"].items() if p["type"] == "date"}
+        assert kept and not fields & (dates - {"service_date"}), name
 
 
 def test_files_agree():
