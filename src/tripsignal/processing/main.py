@@ -26,12 +26,18 @@ def add_commands(sub) -> None:
     s = sub.add_parser("show", help="current alerts and departures for a station")
     s.add_argument("station", nargs="+")
     s.add_argument("--minutes", type=int, default=60)
+    sub.add_parser("guide", help="write the line guides from the timetable")
     t = sub.add_parser("trace", help="explain what happened to a train")
     t.add_argument("trips", nargs="+", help="trip ID or run code, such as 615J")
 
 
 def run(cfg: Config, a) -> int:
-    return {"process": process, "replay": replay, "show": show, "trace": trace}[a.cmd](cfg, a)
+    return {"process": process, "replay": replay, "show": show, "trace": trace, "guide": write_guide}[a.cmd](cfg, a)
+
+
+def write_guide(cfg: Config, a) -> int:
+    from tripsignal.agent.guide import write     # it uses this package, so it is imported late
+    return write(cfg)
 
 
 def _say(text: str) -> None:
@@ -156,6 +162,8 @@ def print_station(e: Engine, query: str, minutes: int, now: datetime, tz) -> int
         state = ("CANCELLED" if d["status"] == "cancelled" else "does not stop" if s["skipped"]
                  else "no live data" if s["depart_expected"] is None
                  else f"{late} min late" if late > 0 else f"{-late} min early" if late < 0 else "on time")
+        if d["planned_destination"]:
+            state += f", ends early (normally {d['planned_destination']})"
         if d["status"] == "added":
             state += ", extra service"
         due = clock(s["depart_due"]) if s["depart_due"] else "  -  "

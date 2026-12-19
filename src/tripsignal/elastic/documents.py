@@ -7,8 +7,11 @@ INDICES = ("transport-routes", "transport-stops", "transport-alerts", "transport
            "transport-trips", "transport-feed-status")
 
 
+GUIDE = "transport-guide"     # written from elastic/guide/, not from the feeds
+
+
 def mappings(root: Path) -> dict[str, dict]:
-    return {n: json.loads((root / "elastic" / "indices" / f"{n}.json").read_text()) for n in INDICES}
+    return {n: json.loads((root / "elastic" / "indices" / f"{n}.json").read_text()) for n in (*INDICES, GUIDE)}
 
 
 def queries(root: Path) -> dict[str, dict]:
@@ -22,8 +25,9 @@ def shape(index: str, doc: dict) -> list[tuple[str, dict]]:
     if index == "transport-trips":
         stops = doc["stops"]
         doc["run"] = doc["trip_id"].split(".")[0]
-        doc["stations"] = list(dict.fromkeys(s["station"] for s in stops))
-        doc["station_ids"] = list(dict.fromkeys(s["station_id"] for s in stops))
+        doc["stations"] = list(dict.fromkeys(s["station"] for s in stops if not s.get("skipped")))
+        doc["skipped_stations"] = list(dict.fromkeys(s["station"] for s in stops if s.get("skipped")))
+        doc["station_ids"] = list(dict.fromkeys(s["station_id"] for s in stops if not s.get("skipped")))
         if stops:
             doc["origin"] = stops[0]["station"]
             doc["depart_due"] = stops[0].get("depart_due") or stops[0].get("arrive_due")

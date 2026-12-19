@@ -140,15 +140,17 @@ def gaps(cfg: Config, now: datetime | None = None) -> int:
     chosen = []
     for trip in state["trips"].values():
         ahead = [x for x in trip["stops"] if x["depart_due"]
-                 and now < datetime.fromisoformat(x["depart_due"]) < now + timedelta(hours=2)]
+                 and now - timedelta(hours=6) < datetime.fromisoformat(x["depart_due"]) < now + timedelta(hours=2)]
         if trip["status"] == "cancelled" and ahead:
             chosen.append((ahead[0]["depart_due"], trip, ahead[0]))
     if not chosen:
-        print("None due in the next two hours, so there is nothing to compare. Try again later.")
+        print("None in the last 6 hours or the next 2, so there is nothing to compare. Try again later.")
         return 0
-    for due, trip, stop in sorted(chosen, key=lambda c: c[0])[:8]:
+    chosen.sort(key=lambda c: c[0], reverse=True)       # upcoming first, then the most recent
+    for due, trip, stop in chosen[:8]:
         at = datetime.fromisoformat(due)
-        print(f"\n{trip['line']} to {trip['destination']}, due {stop['station']} {at.astimezone(cfg.tz):%H:%M}")
+        print(f"\n{trip['line']} to {trip['destination']}, due {stop['station']} {at.astimezone(cfg.tz):%H:%M}"
+              + (" (in the past, so a missing result proves little)" if at < now else ""))
         reply = depart(cfg, f"Cancelled {trip['trip_id']}", stop["station_id"], at - timedelta(minutes=2))
         events = (reply or {}).get("stopEvents") or []
         match = [e for e in events if (e.get("properties") or {}).get("RealtimeTripId") == trip["trip_id"]]

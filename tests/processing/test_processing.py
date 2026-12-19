@@ -1,6 +1,7 @@
 import gzip
 import io
 import json
+import re
 import shutil
 import zipfile
 from datetime import UTC, date, datetime, timedelta
@@ -190,7 +191,7 @@ def test_output_in_an_old_format_is_rebuilt(world):
     e.catch_up()
     before = read(e, "transport-trips")
     path = e.out / "state.json"
-    path.write_text(path.read_text().replace('"version": 2', '"version": 1'))
+    path.write_text(re.sub(r'"version": \d+', '"version": 1', path.read_text()))
     again = world.engine()
     assert not again.load()
     again.trim()
@@ -206,6 +207,31 @@ def test_platform_change_keeps_the_timetable_time(world):
 def test_skipped_stop_has_no_expected_time(world):
     d = one(world, trip("t-day", stops=stop("A1", 0) + stop("B1", 0, rel=1) + stop("C1", 0)))
     assert d["stops"][1]["skipped"] and "depart_expected" not in d["stops"][1]
+
+
+def test_station_left_out_by_the_feed_is_shown_as_skipped(world, capsys):
+    e = world.engine()
+    world.save("trains-trip-updates", DAY, message(DAY, trip("t-day", rel=5, stops=stop("A1", 0) + stop("C1", 0))))
+    e.catch_up()
+    d, = read(e, "transport-trips")
+    assert [(s["station"], s.get("skipped", False)) for s in d["stops"]] == [("Alpha", False), ("Bravo", True), ("Charlie", False)]
+    print_station(e, "Bravo", 60, DAY, SYD)
+    assert "does not stop" in capsys.readouterr().out
+
+
+def test_train_that_ends_early(world, capsys):
+    e = world.engine()
+    world.save("trains-trip-updates", DAY, message(DAY, trip("t-day", rel=5, stops=stop("A1", 0) + stop("B1", 0))))
+    e.catch_up()
+    d, = read(e, "transport-trips")
+    assert d["destination"] == "Bravo" and d["planned_destination"] == "Charlie" and "depart_due" not in d["stops"][1]
+    print_station(e, "Alpha", 60, DAY, SYD)
+    assert "ends early (normally Charlie)" in capsys.readouterr().out
+
+
+def test_stations_already_passed_are_not_skipped(world):
+    d = one(world, trip("t-day", stops=stop("B1", 0) + stop("C1", 0)))
+    assert not any(s.get("skipped") for s in d["stops"])
 
 
 def test_only_covered_passenger_trips_are_kept(world):
@@ -244,6 +270,42 @@ def test_small_movements_and_passed_stations_are_not_rewritten(world):
         world.save("trains-trip-updates", at, message(at, trip("t-day", stops=stops)))
     e.catch_up()
     assert [d["feed_time"][14:16] for d in read(e, "transport-trips")] == ["00", "03", "04"]
+
+
+def test_trip_seen_before_its_timetable_gets_its_times(tmp_path):
+    """19 December 2026: half the trains had no departure times until their delay next moved."""
+    w = World(tmp_path)
+    w.save("trains-timetable", DAY - timedelta(days=1), bundle("SydneyTrains", "R1", "T1", "old-"))
+    live = trip("t-day", stops=stop("A1", 0) + stop("B1", 0) + stop("C1", 0))
+    w.save("trains-trip-updates", DAY, message(DAY, live))
+    w.save("trains-timetable", DAY + timedelta(seconds=10), bundle("SydneyTrains", "R1", "T1", "t-"))
+    w.save("trains-trip-updates", DAY + timedelta(seconds=30), message(DAY, live))
+    e = w.engine()
+    e.catch_up()
+    after, = read(e, "transport-trips")         # the first sighting had no times, so it was not stored
+    assert after["in_timetable"] and after["stops"][0]["depart_expected"]
+    assert [d["unmatched"] for d in read(e, "transport-feed-status") if d["feed"] == "trains-trip-updates"] == [1, 0]
+
+
+def test_stored_train_is_withdrawn_when_it_takes_no_passengers(tmp_path):
+    w, t = World(tmp_path), int(DAY.timestamp())
+    w.save("trains-timetable", DAY - timedelta(days=1), bundle("SydneyTrains", "R1", "T1", "old-"))
+    ghost = trip("t-ghost", stops=stop("A1", at=t))
+    w.save("trains-trip-updates", DAY, message(DAY, ghost))
+    w.save("trains-timetable", DAY + timedelta(seconds=10), bundle("SydneyTrains", "R1", "T1", "t-"))
+    w.save("trains-trip-updates", DAY + timedelta(seconds=30), message(DAY, ghost))
+    e = w.engine()
+    e.catch_up()
+    assert [d["status"] for d in read(e, "transport-trips")] == ["live", "withdrawn"] and not e.trips
+
+
+def test_extra_service_is_rewritten_when_its_time_moves(world):
+    e, t = world.engine(), int(DAY.timestamp())
+    for i, late in enumerate((0, 30, 90)):
+        at = DAY + timedelta(minutes=i)
+        world.save("metro-trip-updates", at, message(at, trip("x", "SMNW_M1", 1, "20261218", stop("A1", at=t + 600 + late))))
+    e.catch_up()
+    assert [d["stops"][0]["arrive_expected"][14:19] for d in read(e, "transport-trips")] == ["10:00", "11:30"]
 
 
 def test_finished_trip_keeps_what_was_known(world):
@@ -381,5 +443,5 @@ def test_negative_delay_decodes():
 
 
 def test_changed_notices_a_return_to_service():
-    doc = {"status": "cancelled", "stops": []}
-    assert trips.changed(doc, {"status": "live", "stops": []}) and not trips.changed(doc, dict(doc))
+    doc = {"status": "cancelled", "stops": [], "in_timetable": True}
+    assert trips.changed(doc, doc | {"status": "live"}) and not trips.changed(doc, dict(doc))

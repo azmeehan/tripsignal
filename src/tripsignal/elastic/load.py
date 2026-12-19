@@ -4,9 +4,10 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from tripsignal.agent.guide import documents
 from tripsignal.collector.store import write_atomic
 
-from .documents import INDICES, mappings, problems, shape
+from .documents import GUIDE, INDICES, mappings, problems, shape
 from .http import RETRY, WAITS, Client, ElasticError
 
 BATCH_DOCS, BATCH_BYTES = 500, 2_000_000
@@ -76,7 +77,21 @@ def dry_run(root: Path, clean: Path) -> tuple[Counter, Counter, Counter]:
                 docs[index] += 1
                 size[index] += len(_line(key, body))
                 bad.update(f"{index}: {p}" for p in problems(maps[index], body))
+    for key, body in guide(root):
+        docs[GUIDE] += 1
+        size[GUIDE] += len(_line(key, body))
+        bad.update(f"{GUIDE}: {p}" for p in problems(maps[GUIDE], body))
     return docs, size, bad
+
+
+def guide(root: Path) -> list[tuple[str, dict]]:
+    return [(d["_id"], {k: v for k, v in d.items() if k != "_id" and v}) for d in documents(root)]
+
+
+def load_guide(client: Client, root: Path) -> tuple[int, list[str]]:
+    """The guide is tiny, so it is always sent in full."""
+    batch = [(k, _line(k, b)) for k, b in guide(root)]
+    return _bulk(client, GUIDE, batch, True) if batch else (0, [])
 
 
 def _line(key: str, body: dict) -> bytes:

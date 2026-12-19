@@ -62,6 +62,12 @@
       },
       "feed_time": {
         "type": "date"
+      },
+      "skipped_stations": {
+        "type": "keyword"
+      },
+      "planned_destination": {
+        "type": "keyword"
       }
     }
   }

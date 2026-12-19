@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if getattr(a, "service", False) else 2
     if a.cmd in ("show", "status"):     # allow "./tripsignal show Central | head"
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    if a.cmd in ("process", "replay", "show", "trace", "up", "load", "elastic", "down"):
+    if a.cmd in ("process", "replay", "show", "trace", "guide", "up", "load", "elastic", "down"):
         try:
             return (elastic if a.cmd in ("up", "load", "elastic", "down") else processing).run(cfg, a)
         except ConfigError as e:

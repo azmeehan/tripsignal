@@ -60,7 +60,7 @@ def test_gaps(project, server, capsys):  # noqa: F811
                 "stops": [{"depart_due": due, "station_id": "200060", "station": "Central"}]}
     state = {"now": "2026-12-19T01:59:30Z", "trips": {
         "1": trip("a", "cancelled", "2026-12-19T02:10:00Z"), "2": trip("b", "cancelled", "2026-12-19T02:20:00Z"),
-        "3": trip("c", "live", "2026-12-19T02:20:00Z"), "4": trip("d", "cancelled", "2026-12-19T01:00:00Z")}}
+        "3": trip("c", "live", "2026-12-19T02:20:00Z"), "4": trip("d", "cancelled", "2026-12-18T19:00:00Z")}}
     (cfg.data / "clean").mkdir(parents=True)
     (cfg.data / "clean/state.json").write_text(json.dumps(state))
     assert probe.gaps(cfg, now) == 0

@@ -14,7 +14,7 @@ from . import alerts, decode, trips
 from .timetable import Lines, Timetables
 
 TIMETABLE = {"trains": "trains-timetable", "metro": "metro-timetable"}
-OUTPUT_VERSION = 2      # change when clean documents change shape, so they are rebuilt
+OUTPUT_VERSION = 4      # change when clean documents change shape, so they are rebuilt
 KEEP_HOURS = 6      # how long finished trips stay in memory
 
 
@@ -213,8 +213,11 @@ class Engine:
             return None
         known = tt.trip(u.trip_id)
         if known and all(c.passing for c in known[2]):
+            self.withdraw(u.trip_id, at)
             return None         # never stops for passengers
         doc = trips.build(mode, u, feed_at, tt, self.tz)
+        if not doc["in_timetable"] and not any(s["arrive_expected"] or s["depart_expected"] for s in doc["stops"]):
+            return doc["status"], doc["status"] != "added", False       # no times at all, so nothing to tell anyone yet
         old = self.trips.get(doc["_id"])
         # Once a trip finishes, its detail disappears. Keep what we last knew.
         if old and doc["status"] == "no_live_data" and old["status"] != "no_live_data":
@@ -236,6 +239,13 @@ class Engine:
                 {k: v for k, v in s.items() if v is not None and v is not False} for s in doc["stops"]]}, at)
         # An added trip is not expected to be in the timetable.
         return doc["status"], not doc["in_timetable"] and doc["status"] != "added", write
+
+    def withdraw(self, trip_id: str, at: datetime) -> None:
+        """A newer timetable shows that a train we stored takes no passengers."""
+        for key in [k for k, d in self.trips.items() if d["trip_id"] == trip_id]:
+            old = self.trips.pop(key)
+            self.days.get(old["service_date"], {}).get(old["line"], {}).pop(trip_id, None)
+            self.write("transport-trips", {**old, "status": "withdrawn", "stops": []}, at)
 
     def alert_feed(self, mode: str, body: bytes, at: datetime) -> dict:
         tables, (_, entities) = self._tables(at), decode.entities(body)

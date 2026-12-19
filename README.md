@@ -75,6 +75,8 @@ Not needed until the trial starts. Until then, check that your data would load:
 
 `up` and `down` need an Elastic Cloud API key in `.env`, on a line starting `ELASTIC_CLOUD_API_KEY=`. `up` can be run again if it stops part way.
 
+The agent's background knowledge is in `elastic/guide/`. `./tripsignal guide` rewrites the ten line guides from the latest timetable. `places.md`, `questions.md` and `limits.md` are written by hand.
+
 ## Start at login (optional)
 
 ```bash

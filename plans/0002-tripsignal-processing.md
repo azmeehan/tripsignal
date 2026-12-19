@@ -113,6 +113,8 @@ Still no third-party packages.
 - The sample gives exactly 241 Sydney Trains and 48 Metro trips. All 19,185 trip records decoded the same as with Google's protobuf library.
 - Found in use on 19 December: some trains were shown as going to "Empty Train", and set-down-only stops were listed as departures. Fixed by using the timetable's sign and boarding rules for each stop. Trains that never take passengers are now dropped.
 - `compare` checks our departures against Trip Planner automatically, and replaces the manual departure board check.
+- Found by `compare` on 19 December: 152 of 293 trains had no departure times after that day's first poll, because the new timetable arrived seconds later and the change check ignored it. Fixed. Replaying the whole afternoon, TripSignal then held 590 of 591 sampled departures due from running trains.
+- Trains that drop stations or end early are now marked. The feed only leaves the stations out, and it happened on 5 of about 1,070 trips in the two samples. With this, all 591 sampled departures on Saturday afternoon are accounted for.
 - Tests use a small made-up railway, not real extracts, until the timetable licence is confirmed.
 - Each day's timetables become about 80 MB of local lookup files in `data/timetable/`. They can be deleted at any time and are rebuilt when needed.
 

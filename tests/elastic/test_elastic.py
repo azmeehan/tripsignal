@@ -182,7 +182,8 @@ def go(root, monkeypatch, capsys):
 def test_up_loads_the_latest_version_and_passes_its_checks(elastic, root, go):
     code, out = go("up", answers=["yes"])
     assert code == 0 and "Everything works." in out and "aws-ap-southeast-2" in out
-    assert set(elastic.indices) == set(INDICES) and len(elastic.docs["transport-trips"]) == 2
+    assert set(elastic.indices) == {*INDICES, "transport-guide"} and len(elastic.docs["transport-guide"]) == 13
+    assert len(elastic.docs["transport-trips"]) == 2
     stored = elastic.docs["transport-trips"]["20261218_101A.1"]
     assert stored["status"] == "cancelled" and stored["run"] == "101A" and stored["stations"] == ["Central", "Redfern"]
     assert len(elastic.docs["transport-alerts"]) == 2
@@ -296,4 +297,4 @@ def test_files_agree():
         assert set(re.findall(r"\?(\w+)", text)) == set(q["params"]), name
         assert source in maps, name
     assert shape("transport-alerts", alert("x"))[0][0] == "x_0"
-    assert commands.INDICES == tuple(maps)
+    assert (*commands.INDICES, "transport-guide") == tuple(maps)

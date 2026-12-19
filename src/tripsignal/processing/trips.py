@@ -56,7 +56,7 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
 
     stops, unmatched_stops = [], 0
 
-    def add(stop_id, call, s=None):
+    def add(stop_id, call, s=None, dropped=False):
         live = s is not None and status != "cancelled" and s.relationship not in (SKIPPED, NO_DATA)
         arr_due, arr, arr_delay = _event(day, call and call.arr, s.arr_delay if live else None,
                                          s.arr_time if live else None, tz)
@@ -71,7 +71,7 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
             "platform": tt.platform(stop_id), "arrive_due": arr_due, "arrive_expected": arr,
             "depart_due": dep_due, "depart_expected": dep,
             "delay_seconds": arr_delay if arr_delay is not None else dep_delay,
-            "skipped": s is not None and s.relationship == SKIPPED,
+            "skipped": dropped or (s is not None and s.relationship == SKIPPED),
             "sign": call.sign if call and call.sign else None})
 
     if status in ("cancelled", "no_live_data") and calls:
@@ -79,22 +79,37 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
             if not c.passing:
                 add(c.stop_id, c)
     else:
-        position = 0
+        position, started = 0, False
         for s in u.stops:
             i = _find(calls, position, s.stop_id, tt)
             if i is None:
                 unmatched_stops += bool(calls)
                 add(s.stop_id, None, s)
                 continue
-            position = i + 1
+            # The feed says nothing when a train drops a station: the station is simply absent.
+            # Stations before the first one listed have been passed, so they are not "dropped".
+            for c in calls[position:i] if started else ():
+                if not c.passing:
+                    add(c.stop_id, c, dropped=True)
+            position, started = i + 1, True
             if not calls[i].passing:
                 add(s.stop_id, calls[i], s)
+        for c in calls[position:] if started else ():       # the train now ends early
+            if not c.passing:
+                add(c.stop_id, c, dropped=True)
     if stops:       # true even when the timetable does not say so
         if calls and stops[0]["stop_id"] == calls[0].stop_id:
             stops[0]["arrive_due"] = stops[0]["arrive_expected"] = None
         stops[-1]["depart_due"] = stops[-1]["depart_expected"] = None
     if not headsign or headsign == EMPTY:
         headsign = stops[-1]["station"] if stops else None
+    planned = None
+    served = [s for s in stops if not s["skipped"]]
+    if served and served[-1] is not stops[-1]:      # terminates before its usual destination
+        planned, headsign = headsign, served[-1]["station"]
+        served[-1]["depart_due"] = served[-1]["depart_expected"] = None
+        for s in stops:
+            s["sign"] = None
     for s in stops:
         if s["sign"] == headsign:
             s["sign"] = None
@@ -106,15 +121,21 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
     return {
         "_id": f"{day:%Y%m%d}_{u.trip_id}", "trip_id": u.trip_id, "service_date": day.isoformat(),
         "mode": feed, "line": route.line, "route_id": route.id, "route": route.name,
-        "destination": headsign, "status": status,
+        "destination": headsign, "planned_destination": planned, "status": status,
         "in_timetable": known is not None, "delay_seconds": (ahead or delays[-1:] or [None])[0],
         "max_delay_seconds": max(delays, default=None), "stops": stops,
         "unmatched_stops": unmatched_stops, "feed_time": now}
 
 
+def _moved(a: str | None, b: str | None) -> bool:
+    if a is None or b is None:
+        return a != b
+    return abs((datetime.fromisoformat(a) - datetime.fromisoformat(b)).total_seconds()) >= CHANGE
+
+
 def changed(old: dict | None, new: dict) -> bool:
     """Worth writing again? Passing a station is not a change."""
-    if old is None or old["status"] != new["status"]:
+    if old is None or old["status"] != new["status"] or old["in_timetable"] != new["in_timetable"]:
         return True
     before = {}
     for s in old["stops"]:
@@ -125,6 +146,12 @@ def changed(old: dict | None, new: dict) -> bool:
             return True
         was = was.pop()
         a, b = was["delay_seconds"], s["delay_seconds"]
+        # Due times change when a newer timetable arrives. Expected times can move without a delay
+        # being given, as happens with extra services.
+        if was["arrive_due"] != s["arrive_due"] or was["depart_due"] != s["depart_due"] \
+                or _moved(was["arrive_expected"], s["arrive_expected"]) \
+                or _moved(was["depart_expected"], s["depart_expected"]):
+            return True
         if was["skipped"] != s["skipped"] or (a is None) != (b is None) or (a is not None and abs(a - b) >= CHANGE):
             return True
     return False

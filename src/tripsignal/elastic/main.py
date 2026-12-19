@@ -5,9 +5,9 @@ from datetime import datetime
 from tripsignal.collector.config import Config, read_key
 
 from . import cloud
-from .documents import INDICES, mappings, queries
+from .documents import GUIDE, INDICES, mappings, queries
 from .http import Client, ElasticError
-from .load import Pending, dry_run, load, read_state
+from .load import Pending, dry_run, guide, load, load_guide, read_state
 
 
 def add_commands(sub) -> None:
@@ -108,7 +108,7 @@ def send(cfg: Config, a) -> int:
         return 1
     if a and a.dry_run:
         docs, size, bad = dry_run(cfg.root, cfg.data / "clean")
-        for index in INDICES:
+        for index in (*INDICES, GUIDE):
             print(f"  {index:<22} {docs[index]:>8,} documents  {size[index] / 1e6:7.1f} MB")
         print(f"  {'Total':<22} {docs.total():>8,} documents  {size.total() / 1e6:7.1f} MB")
         for problem, n in bad.most_common(20):
@@ -119,7 +119,11 @@ def send(cfg: Config, a) -> int:
     if "loader_key" not in record:
         print("There is no Elastic project yet. Run ./tripsignal up first.")
         return 1
-    sent, rejected = load(_es(record, "loader_key"), record["id"], cfg.data / "clean", _state(cfg))
+    es = _es(record, "loader_key")
+    sent, rejected = load(es, record["id"], cfg.data / "clean", _state(cfg))
+    guides, refused = load_guide(es, cfg.root)
+    print(f"  {GUIDE:<22} {guides:>8,} refreshed")
+    rejected += [f"{GUIDE} {r}" for r in refused]
     print(f"Loaded {sent.total():,} documents." if sent else "Nothing new to load.")
     for r in rejected[:10]:
         print(f"  REJECTED  {r}")
@@ -149,6 +153,8 @@ def checks(cfg: Config, record: dict) -> int:
             want, have = len(everything.latest[index]), es.send("POST", f"/{index}/_count")["count"]
             # Processing may still be adding documents, so Elastic can be slightly behind, never ahead.
             result(have <= want and want - have <= max(50, want * 0.02), f"{index}: {have:,} of {want:,} documents")
+    have, want = es.send("POST", f"/{GUIDE}/_count")["count"], len(guide(cfg.root))
+    result(have == want, f"{GUIDE}: {have} of {want} documents")
     run = next((d["trip_id"].split(".")[0] for d in everything.documents("transport-trips")), "")
     for name, query in queries(cfg.root).items():
         try:
@@ -178,7 +184,7 @@ def status(cfg: Config, a) -> int:
         print("Setup has not finished. Run ./tripsignal up.")
         return 1
     es = _es(record, "reader_key")
-    for index in INDICES:
+    for index in (*INDICES, GUIDE):
         print(f"  {index:<22} {es.send('POST', f'/{index}/_count')['count']:>8,} documents")
     loaded = read_state(_state(cfg), record["id"]).get("loaded_at")
     print(f"Last load: {datetime.fromisoformat(loaded).astimezone(cfg.tz):%a %d %b %H:%M}" if loaded else "Nothing loaded yet.")

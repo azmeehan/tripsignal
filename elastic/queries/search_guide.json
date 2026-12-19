@@ -1,0 +1,17 @@
+{
+  "description": "Search the network guide: which stations a line serves, where to change, what everyday place names mean, and what TripSignal cannot see.",
+  "params": {
+    "words": {
+      "type": "string",
+      "description": "Words to look for, such as a line, station or place",
+      "example": "airport"
+    }
+  },
+  "query": [
+    "FROM transport-guide METADATA _score",
+    "| WHERE MATCH(title, ?words) OR MATCH(text, ?words)",
+    "| KEEP title, kind, lines, text, _score",
+    "| SORT _score DESC",
+    "| LIMIT 3"
+  ]
+}
