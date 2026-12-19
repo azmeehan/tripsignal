@@ -10,7 +10,8 @@ from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = 1
+VERSION = 2       # change when the local database layout changes
+EMPTY = "Empty Train"     # the timetable's label for a train that ends by running without passengers
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
@@ -42,7 +43,13 @@ class Call:
     stop_id: str
     arr: int
     dep: int
-    passing: bool      # the train goes through without stopping
+    boards: bool       # passengers can get on
+    alights: bool      # passengers can get off
+    sign: str          # destination shown at this stop
+
+    @property
+    def passing(self) -> bool:
+        return not self.boards and not self.alights
 
 
 def service_time(day: date, seconds: int, tz) -> datetime:
@@ -66,7 +73,7 @@ def build(bundle: Path, out: Path, lines: Lines) -> None:
         CREATE TABLE routes(id TEXT PRIMARY KEY, line TEXT, name TEXT, operator TEXT, covered INT);
         CREATE TABLE stops(id TEXT PRIMARY KEY, name TEXT, lat REAL, lon REAL, parent TEXT);
         CREATE TABLE trips(id TEXT PRIMARY KEY, route TEXT, service TEXT, headsign TEXT) WITHOUT ROWID;
-        CREATE TABLE calls(trip TEXT, seq INT, stop TEXT, arr INT, dep INT, passing INT,
+        CREATE TABLE calls(trip TEXT, seq INT, stop TEXT, arr INT, dep INT, boards INT, alights INT, sign TEXT,
                            PRIMARY KEY(trip, seq)) WITHOUT ROWID;
         CREATE TABLE services(id TEXT PRIMARY KEY, first TEXT, last TEXT, days TEXT);
         CREATE TABLE exceptions(id TEXT, day TEXT, added INT, PRIMARY KEY(id, day));
@@ -99,9 +106,10 @@ def build(bundle: Path, out: Path, lines: Lines) -> None:
                 kept.add(t["trip_id"])
                 db.execute("INSERT INTO trips VALUES(?,?,?,?)", (
                     t["trip_id"], t["route_id"], t["service_id"], t["trip_headsign"]))
-        db.executemany("INSERT INTO calls VALUES(?,?,?,?,?,?)", (
+        db.executemany("INSERT INTO calls VALUES(?,?,?,?,?,?,?,?)", (
             (s["trip_id"], int(s["stop_sequence"]), s["stop_id"], _seconds(s["arrival_time"]),
-             _seconds(s["departure_time"]), s.get("pickup_type") == "1" and s.get("drop_off_type") == "1")
+             _seconds(s["departure_time"]), s.get("pickup_type") != "1", s.get("drop_off_type") != "1",
+             s.get("stop_headsign") or "")
             for s in rows("stop_times.txt") if s["trip_id"] in kept and s["arrival_time"]))
     db.execute(f"PRAGMA user_version={VERSION}")
     db.commit()
@@ -136,8 +144,8 @@ class Timetable:
         t = self.db.execute("SELECT service, headsign FROM trips WHERE id=?", (trip_id,)).fetchone()
         if not t:
             return None
-        calls = self.db.execute("SELECT stop, arr, dep, passing FROM calls WHERE trip=? ORDER BY seq", (trip_id,))
-        return t[0], t[1], tuple(Call(a, b, c, bool(d)) for a, b, c, d in calls)
+        calls = self.db.execute("SELECT stop, arr, dep, boards, alights, sign FROM calls WHERE trip=? ORDER BY seq", (trip_id,))
+        return t[0], t[1], tuple(Call(a, b, c, bool(d), bool(e), f) for a, b, c, d, e, f in calls)
 
     def runs_on(self, service: str, day: date) -> bool:
         key = day.strftime("%Y%m%d")
@@ -177,5 +185,8 @@ class Timetables:
             if not path.exists():
                 self.say(f"Preparing {feed} from {bundle.stem}")
                 build(bundle, path, self.lines)
+                for old in path.parent.glob(f"{feed}-*.sqlite"):      # lookup files from an earlier version
+                    if not old.stem.endswith(f"-v{VERSION}"):
+                        old.unlink()
             self.open[path] = Timetable(path)
         return self.open[path]

@@ -67,3 +67,39 @@ def test_gaps(project, server, capsys):  # noqa: F811
     out = capsys.readouterr().out
     assert "current: 2, historic: 0" in out and out.count("due Central") == 2
     assert "LISTED: isCancelled=True; live time absent" in out and "MISSING from 1 departures" in out
+
+
+def test_compare(project, server, capsys):  # noqa: F811
+    from datetime import UTC, datetime
+
+    from tripsignal import probe
+    cfg, now = project(), datetime(2026, 12, 19, 2, tzinfo=UTC)
+    real = server.routes
+
+    class Routes(dict):
+        def get(self, path, default=None):
+            return real.get(urlsplit(path).path, default)
+    server.routes = Routes()
+
+    def event(tid, due, live, line="T1"):
+        e = {"departureTimePlanned": f"2026-12-19T02:{due}:00Z", "properties": {"RealtimeTripId": tid},
+             "transportation": {"disassembledName": line, "destination": {"name": "X"}}}
+        return e | ({"departureTimeEstimated": f"2026-12-19T02:{live}:00Z"} if live else {})
+    real["/v1/tp/departure_mon"] = (200, {}, json.dumps({"stopEvents": [
+        event("same", "05", "05"), event("far", "06", "09"), event("cancelled", "07", None), event("gone", "08", "08"),
+        event("later", "10", None), event("country", "11", "11", "SCO"), event("same", "25", "25")]}).encode())
+
+    def trip(tid, status, *times):
+        return {"trip_id": tid, "status": status, "line": "T1", "route_id": "R", "destination": "X", "stops": [
+            {"station": "Central", "station_id": "200060", "skipped": False, "sign": None, "depart_due": f"2026-12-19T02:{t}:00Z",
+             "depart_expected": f"2026-12-19T02:{t}:00Z" if status == "live" else None} for t in times]}
+    trips = [trip("same", "live", "05", "25"), trip("far", "live", "06"), trip("cancelled", "cancelled", "07"),
+             trip("extra", "live", "12"), trip("dropped", "cancelled", "13")]
+    (cfg.data / "clean").mkdir(parents=True)
+    (cfg.data / "clean/state.json").write_text(json.dumps({"now": "2026-12-19T01:59:40Z", "trips": {t["trip_id"]: t for t in trips}}))
+    assert probe.compare(cfg, ["Central"], now=now) == 0
+    out = capsys.readouterr().out
+    for line in ("2  times agree", "1  times differ by more", "1  live in theirs, missing", "1  not started yet",
+                 "1  we say cancelled, they list it", "1  cancelled in ours, dropped", "1  in ours, missing in theirs"):
+        assert line in out, line
+    assert "SCO" not in out and probe.compare(cfg, ["Central"], now=now.replace(hour=3)) == 1

@@ -14,6 +14,7 @@ from . import alerts, decode, trips
 from .timetable import Lines, Timetables
 
 TIMETABLE = {"trains": "trains-timetable", "metro": "metro-timetable"}
+OUTPUT_VERSION = 2      # change when clean documents change shape, so they are rebuilt
 KEEP_HOURS = 6      # how long finished trips stay in memory
 
 
@@ -58,13 +59,17 @@ class Engine:
         for f in self._files.values():
             f.close()
         self._files.clear()
-        state = {k: getattr(self, k) for k in self.STATE} | {"sizes": sizes, "unmapped": sorted(self.unmapped)}
+        state = {k: getattr(self, k) for k in self.STATE} | {"sizes": sizes, "unmapped": sorted(self.unmapped),
+            "version": OUTPUT_VERSION}
         write_atomic(self.out / "state.json", json.dumps(state, ensure_ascii=False).encode())
 
     def load(self) -> bool:
         try:
             state = json.loads((self.out / "state.json").read_bytes())
         except FileNotFoundError:
+            return False
+        if state.get("version") != OUTPUT_VERSION:
+            self.say("The clean data format has changed, so it will be rebuilt from the raw files.")
             return False
         for k in self.STATE:
             setattr(self, k, state[k])
@@ -148,7 +153,7 @@ class Engine:
         self.loaded[mode] = tt.path.name
         used = {}
         for stop, line in tt.db.execute("""SELECT DISTINCT c.stop, r.line FROM calls c JOIN trips t ON t.id=c.trip
-                                           JOIN routes r ON r.id=t.route WHERE NOT c.passing"""):
+                                           JOIN routes r ON r.id=t.route WHERE c.boards OR c.alights"""):
             station = used.setdefault(tt.station(stop), (set(), set()))
             station[0].add(line)
             if tt.platform(stop):
@@ -203,6 +208,9 @@ class Engine:
         route = u and tt.routes.get(u.route_id)
         if not route or not route.covered:
             return None
+        known = tt.trip(u.trip_id)
+        if known and all(c.passing for c in known[2]):
+            return None         # never stops for passengers
         doc = trips.build(mode, u, feed_at, tt, self.tz)
         old = self.trips.get(doc["_id"])
         # Once a trip finishes, its detail disappears. Keep what we last knew.

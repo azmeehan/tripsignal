@@ -2,7 +2,7 @@
 from datetime import UTC, date, datetime, timedelta
 
 from .decode import ADDED, CANCELED, NO_DATA, SKIPPED, TripUpdate
-from .timetable import Call, Timetable, service_time
+from .timetable import EMPTY, Call, Timetable, service_time
 
 LATE = 300      # seconds; used for "share at least 5 minutes late"
 CHANGE = 60     # a smaller movement than this is not worth a new write
@@ -62,12 +62,17 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
                                          s.arr_time if live else None, tz)
         dep_due, dep, dep_delay = _event(day, call and call.dep, s.dep_delay if live else None,
                                          s.dep_time if live else None, tz)
+        if call and not call.boards:        # set down only: not a departure
+            dep_due = dep = None
+        if call and not call.alights:
+            arr_due = arr = None
         stops.append({
             "stop_id": stop_id, "station_id": tt.station(stop_id), "station": tt.station_name(stop_id),
             "platform": tt.platform(stop_id), "arrive_due": arr_due, "arrive_expected": arr,
             "depart_due": dep_due, "depart_expected": dep,
             "delay_seconds": arr_delay if arr_delay is not None else dep_delay,
-            "skipped": s is not None and s.relationship == SKIPPED})
+            "skipped": s is not None and s.relationship == SKIPPED,
+            "sign": call.sign if call and call.sign else None})
 
     if status in ("cancelled", "no_live_data") and calls:
         for c in calls:
@@ -84,10 +89,15 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
             position = i + 1
             if not calls[i].passing:
                 add(s.stop_id, calls[i], s)
-    if stops:       # a trip is not arriving at its first stop, or leaving its last
+    if stops:       # true even when the timetable does not say so
         if calls and stops[0]["stop_id"] == calls[0].stop_id:
             stops[0]["arrive_due"] = stops[0]["arrive_expected"] = None
         stops[-1]["depart_due"] = stops[-1]["depart_expected"] = None
+    if not headsign or headsign == EMPTY:
+        headsign = stops[-1]["station"] if stops else None
+    for s in stops:
+        if s["sign"] == headsign:
+            s["sign"] = None
 
     delays = [s["delay_seconds"] for s in stops if s["delay_seconds"] is not None]
     now = iso(at)
@@ -96,7 +106,7 @@ def build(feed: str, u: TripUpdate, at: datetime, tt: Timetable, tz) -> dict:
     return {
         "_id": f"{day:%Y%m%d}_{u.trip_id}", "trip_id": u.trip_id, "service_date": day.isoformat(),
         "mode": feed, "line": route.line, "route_id": route.id, "route": route.name,
-        "destination": headsign or (stops[-1]["station"] if stops else None), "status": status,
+        "destination": headsign, "status": status,
         "in_timetable": known is not None, "delay_seconds": (ahead or delays[-1:] or [None])[0],
         "max_delay_seconds": max(delays, default=None), "stops": stops,
         "unmatched_stops": unmatched_stops, "feed_time": now}

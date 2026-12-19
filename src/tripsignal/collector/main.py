@@ -206,10 +206,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("verify", help="read back random saved files").add_argument("--sample", type=int, default=100)
     sub.add_parser("probe", help="check what the Trip Planner API returns").add_argument(
         "--gaps", action="store_true", help="only alerts and cancelled services")
+    c = sub.add_parser("compare", help="check our departures against Trip Planner")
+    c.add_argument("stations", nargs="*", default=["Central", "Chatswood", "Parramatta", "Strathfield", "Sydenham"])
     processing.add_commands(sub)
     a = p.parse_args(argv)
     try:
-        cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run", "probe"))
+        cfg = load(a.root.resolve(), need_key=a.cmd in ("check", "run", "probe", "compare"))
     except ConfigError as e:
         print(e, file=sys.stderr)
         return 0 if getattr(a, "service", False) else 2
@@ -221,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
         except ConfigError as e:
             print(e, file=sys.stderr)
             return 2
+    if a.cmd == "compare":
+        return probe.compare(cfg, a.stations)
     if a.cmd == "probe":
         return probe.gaps(cfg) if a.gaps else probe.run(cfg)
     if a.cmd == "check":

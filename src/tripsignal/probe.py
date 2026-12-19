@@ -160,3 +160,78 @@ def gaps(cfg: Config, now: datetime | None = None) -> int:
             print(f"      MISSING from {len(events)} departures")
     print("\nReplies saved in data/probe/.")
     return 0
+
+
+def compare(cfg: Config, stations: list[str], minutes: int = 30, now: datetime | None = None) -> int:
+    """Check our departures against Trip Planner, train by train."""
+    now = now or datetime.now(UTC)
+    try:
+        state = json.loads((cfg.data / "clean" / "state.json").read_bytes())
+    except FileNotFoundError:
+        print("No processed data yet. Start ./tripsignal process first.")
+        return 1
+    age = (now - datetime.fromisoformat(state["now"])).total_seconds()
+    print(f"Comparing the next {minutes} minutes. Processed data is {age:.0f} seconds old.")
+    if age > 180:
+        print("That is too old for a fair comparison. Check that run and process are both going.")
+        return 1
+    when = datetime.fromisoformat
+    start, end = now + timedelta(minutes=1), now + timedelta(minutes=minutes)
+    covered = {t["route_id"]: t["line"] for t in state["trips"].values()}
+    total, report = Counter(), []
+    for name in stations:
+        ours = [(t, s) for t in state["trips"].values() for s in t["stops"]
+                if s["station"].lower() == name.lower() and (s["depart_due"] or s["depart_expected"])]
+        ids = {s["station_id"] for _, s in ours}
+        if not ids:
+            print(f"\n{name}: not seen in the live feeds")
+            continue
+        events = (depart(cfg, f"Compare {name}", sorted(ids)[0]) or {}).get("stopEvents") or []
+        used, notes = set(), []
+        for e in events:
+            line = e["transportation"].get("disassembledName")
+            planned = when(e["departureTimePlanned"])
+            theirs = e.get("departureTimeEstimated")
+            shown = when(theirs or e["departureTimePlanned"])
+            if line not in covered.values() or not start <= shown <= end:
+                continue
+            label = f"{planned.astimezone(cfg.tz):%H:%M} {line} {e['transportation'].get('destination', {}).get('name')}"
+            tid = (e.get("properties") or {}).get("RealtimeTripId")
+            same = [(t, s) for t, s in ours if t["trip_id"] == tid]
+            if not same:
+                total["live in theirs, missing in ours" if theirs else "not started yet, so not in the live feeds"] += 1
+                if theirs:
+                    notes.append(f"MISSING  {label} ({tid})")
+                continue
+            t, s = min(same, key=lambda x: abs((when(x[1]["depart_due"] or x[1]["depart_expected"]) - planned).total_seconds()))
+            used.add((t["trip_id"], s["depart_due"]))
+            if t["status"] == "cancelled":
+                fields = ", ".join(sorted(status_fields(e, Counter()))) or "no status"
+                total["we say cancelled, they list it"] += 1
+                notes.append(f"CANCELLED in ours, listed by them: {label} ({fields})")
+            elif not theirs or not s["depart_expected"]:
+                total["no live time on one side"] += 1
+            else:
+                gap = abs((when(theirs) - when(s["depart_expected"])).total_seconds())
+                total["times agree within 1 minute" if gap <= 60 else "times within 2 minutes" if gap <= 120
+                      else "times differ by more"] += 1
+                if gap > 120:
+                    notes.append(f"TIME  {label}: ours {when(s['depart_expected']).astimezone(cfg.tz):%H:%M:%S}, "
+                                 f"theirs {shown.astimezone(cfg.tz):%H:%M:%S}")
+        # Their list stops at 40 departures, so only look for our extras inside the period it covers.
+        last = max((when(e["departureTimePlanned"]) for e in events), default=start)
+        for t, s in ours:
+            at = when(s["depart_expected"] or s["depart_due"])
+            if start <= at <= min(end, last) and (t["trip_id"], s["depart_due"]) not in used and not s["skipped"]:
+                key = "cancelled in ours, dropped by them" if t["status"] == "cancelled" else "in ours, missing in theirs"
+                total[key] += 1
+                notes.append(f"{'CANCELLED in ours, dropped by them' if t['status'] == 'cancelled' else 'EXTRA'}  "
+                             f"{at.astimezone(cfg.tz):%H:%M} {t['line']} {s['sign'] or t['destination']} ({t['trip_id']}, {t['status']})")
+        print("".join(f"      {n}\n" for n in notes), end="")
+        report.append({"station": name, "notes": notes})
+    print("\nTotals")
+    for key, n in total.most_common():
+        print(f"  {n:>4}  {key}")
+    write_atomic(cfg.data / "probe" / f"compare-{now:%Y%m%dT%H%M%SZ}.json",
+                 json.dumps({"at": now.isoformat(), "totals": total, "stations": report}, indent=1).encode())
+    return 0

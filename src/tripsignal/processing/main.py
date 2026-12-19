@@ -155,7 +155,7 @@ def print_station(e: Engine, query: str, minutes: int, now: datetime, tz) -> int
         if d["status"] == "added":
             state += ", extra service"
         due = clock(s["depart_due"]) if s["depart_due"] else "  -  "
-        print(f"  {due}  {clock(when)}  {d['line']:<3} {d['destination'] or '?':<36.36} "
+        print(f"  {due}  {clock(when)}  {d['line']:<3} {s['sign'] or d['destination'] or '?':<36.36} "
               f"{'P' + s['platform'] if s['platform'] else '':<4} {state}")
     if not rows:
         print("  None in the live feeds.")

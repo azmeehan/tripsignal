@@ -111,6 +111,8 @@ Still no third-party packages.
 
 - **Volume is higher than planned.** Full documents, with station names and due and expected times, come to about 60 MB a day, not 19 MB: roughly 10,000 rewrites, 3,300 first writes and the poll records. That is under the 140 MB target, with about 2.3 times headroom instead of five. Confirm on the 24-hour data.
 - The sample gives exactly 241 Sydney Trains and 48 Metro trips. All 19,185 trip records decoded the same as with Google's protobuf library.
+- Found in use on 19 December: some trains were shown as going to "Empty Train", and set-down-only stops were listed as departures. Fixed by using the timetable's sign and boarding rules for each stop. Trains that never take passengers are now dropped.
+- `compare` checks our departures against Trip Planner automatically, and replaces the manual departure board check.
 - Tests use a small made-up railway, not real extracts, until the timetable licence is confirmed.
 - Each day's timetables become about 80 MB of local lookup files in `data/timetable/`. They can be deleted at any time and are rebuilt when needed.
 

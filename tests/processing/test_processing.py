@@ -66,15 +66,19 @@ def bundle(agency, route, line, prefix):
     for t, h in ((prefix + "day", 10), (prefix + "night", 24), (prefix + "gone", 9)):
         calls += (f"{t},{h}:00:00,{h}:00:00,A1,1,0,0\n{t},{h}:05:00,{h}:05:00,X1,2,1,1\n"
                   f"{t},{h}:10:00,{h}:11:00,B1,3,0,0\n{t},{h}:20:00,{h}:20:00,C1,4,0,0\n")
+    p = prefix      # runs empty to C after its last passenger stop, B; and a train that never takes passengers
+    calls += (f"{p}part,10:00:00,10:00:00,A1,1,0,1,Bravo via X\n{p}part,10:10:00,10:11:00,B1,2,1,0,\n"
+              f"{p}part,10:20:00,10:20:00,C1,3,1,1,\n{p}ghost,10:00:00,10:00:00,A1,1,1,1,\n{p}ghost,10:20:00,10:20:00,C1,2,1,1,\n")
     files = {
         "routes.txt": f"route_id,agency_id,route_short_name,route_long_name\n{route},{agency},{line},Alpha to Charlie\n"
                       "RTTA_REV,SydneyTrains,,Empty\nBMT_1,NSWTrains,BMT,Mountains\n",
         "stops.txt": stops,
         "trips.txt": "route_id,service_id,trip_id,trip_headsign\n" + "".join(
-            f"{route},s,{prefix}{t},Charlie\n" for t in ("day", "night", "gone")) + "RTTA_REV,s,empty,Empty\nBMT_1,s,bm,Lithgow\n",
+            f"{route},s,{prefix}{t},Charlie\n" for t in ("day", "night", "gone"))
+            + "".join(f"{route},s,{prefix}{t},Empty Train\n" for t in ("part", "ghost")) + "RTTA_REV,s,empty,Empty\nBMT_1,s,bm,Lithgow\n",
         "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
                         "s,1,1,1,1,1,1,1,20260101,20271231\n",
-        "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\n" + calls}
+        "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type,stop_headsign\n" + calls}
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
         for name, text in files.items():
@@ -166,6 +170,32 @@ def test_replacement_is_not_a_disruption(world):
 def test_no_detail_is_never_on_time(world):
     d = one(world, trip("t-day"))
     assert d["status"] == "no_live_data" and d["delay_seconds"] is None
+
+
+def test_train_that_finishes_empty_shows_its_passenger_destination(world, capsys):
+    e = world.engine()
+    world.save("trains-trip-updates", DAY, message(
+        DAY, trip("t-part", stops=stop("A1", 0) + stop("B1", 0) + stop("C1", 0)), trip("t-ghost", stops=stop("A1", 0))))
+    e.catch_up()
+    d, = read(e, "transport-trips")
+    assert d["destination"] == "Bravo" and [s["station"] for s in d["stops"]] == ["Alpha", "Bravo"]
+    assert d["stops"][0]["sign"] == "Bravo via X" and "depart_due" not in d["stops"][1]
+    print_station(e, "Alpha", 60, DAY, SYD)
+    assert "Bravo via X" in capsys.readouterr().out
+
+
+def test_output_in_an_old_format_is_rebuilt(world):
+    world.save("trains-trip-updates", DAY, message(DAY, trip("t-day", stops=stop("B1", 0))))
+    e = world.engine()
+    e.catch_up()
+    before = read(e, "transport-trips")
+    path = e.out / "state.json"
+    path.write_text(path.read_text().replace('"version": 2', '"version": 1'))
+    again = world.engine()
+    assert not again.load()
+    again.trim()
+    again.catch_up()
+    assert read(again, "transport-trips") == before
 
 
 def test_platform_change_keeps_the_timetable_time(world):

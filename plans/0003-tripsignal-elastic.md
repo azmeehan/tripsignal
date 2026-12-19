@@ -30,8 +30,9 @@ The agent, its tools and Context Engine documents follow in plan 0004.
 | Delays | Yes. Planned and expected times, in under a second |
 | Same trips as our data | Yes. Trip Planner gives the same trip IDs and station IDs as the live feeds |
 | Platform, occupancy | Yes, occupancy for some services |
-| Alerts | Not yet. The alert request came back empty, and the route reply carried none |
-| Cancellations | Not yet seen either way |
+| Alerts | Not reliable. Empty at first, then 2 alerts when our feed had 5 in force at Central alone. **Alerts will come from the collector's feed** |
+| Cancellations | Not yet seen either way. `compare` reports them when they occur |
+| Trains not yet started | Listed by Trip Planner, but mostly missing from the live feeds. A point in favour of asking on request |
 | Reply size | About 63 KB for 40 departures, 261 KB for 5 routes. About half the route reply is stop lists and over a third is map coordinates, so the workflow must trim it |
 
 `./tripsignal probe --gaps` tests the two open questions.
