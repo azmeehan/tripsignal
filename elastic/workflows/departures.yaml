@@ -1,0 +1,54 @@
+# Live departures from one station, trimmed to what the agent needs.
+version: "1"
+name: TripSignal departures
+description: Next Sydney Trains and Metro departures from a station, live from Transport for NSW.
+enabled: true
+tags: ["tripsignal"]
+triggers:
+  - type: manual
+    inputs:          # must sit on the trigger: Elastic ignores them at the top level
+      - name: station_id
+        type: string
+        required: true
+        description: Station ID from find_stop, such as 200060 for Central
+      - name: line
+        type: string
+        default: ""
+        description: Only this line, such as T1. Leave empty for all lines
+outputs:
+  - name: text
+    type: string
+settings:
+  timeout: "40s"
+  max-step-size: "3mb"
+steps:
+  - name: get
+    type: http
+    connector-id: tripsignal-tfnsw
+    timeout: "20s"
+    on-failure:
+      continue: true
+    with:
+      method: GET
+      path: /departure_mon
+      query:
+        outputFormat: rapidJSON
+        coordOutputFormat: "EPSG:4326"
+        mode: direct
+        type_dm: stop
+        name_dm: "{{ inputs.station_id }}"
+        departureMonitorMacro: "true"
+        TfNSWDM: "true"
+        excludedMeans: checkbox
+        exclMOT_4: "1"
+        exclMOT_5: "1"
+        exclMOT_7: "1"
+        exclMOT_9: "1"
+        exclMOT_11: "1"
+  - name: reply
+    type: workflow.output
+    with:
+      text: |-
+        {% if steps.get.output.data.stopEvents.size > 0 %}Live departures, asked {{ now | date: '%a %d %b %H:%M', 'Australia/Sydney' }} Sydney time. Cancelled trains may be missing from this list.
+        {% for e in steps.get.output.data.stopEvents %}{% if inputs.line == '' or inputs.line == e.transportation.disassembledName %}- due {{ e.departureTimePlanned | date: '%H:%M', 'Australia/Sydney' }}, {% if e.departureTimeEstimated %}expected {{ e.departureTimeEstimated | date: '%H:%M', 'Australia/Sydney' }}{% else %}no live time{% endif %}, {{ e.transportation.disassembledName }} to {{ e.transportation.destination.name }}, {{ e.location.properties.platformName | default: 'platform not given' }}, run {{ e.properties.RealtimeTripId | split: '.' | first }}{% if e.isCancelled %}, CANCELLED{% endif %}
+        {% endif %}{% endfor %}{% else %}No departures were returned. Live status is unknown. This does not mean there are no trains or no problems.{% endif %}

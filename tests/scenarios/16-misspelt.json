@@ -1,0 +1,44 @@
+{
+ "id": 16,
+ "title": "Misspelt station",
+ "question": "next train from Paramatta to Westmeed",
+ "now": "Tue 12 Jan 10:15",
+ "source": "Made up.",
+ "expect": "Understands Parramatta and Westmead.",
+ "must": [
+  "Parramatta",
+  "Westmead",
+  "10:1[6-9]|10:2\\d"
+ ],
+ "must_not": [],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Parramatta",
+    "reply": "Parramatta, station_id 215020, lines T1, T2, T5, T7"
+   },
+   {
+    "key": "Westmead",
+    "reply": "Westmead, station_id 214510, lines T1, T5, T7"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Parramatta to Westmead",
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- T1 to Penrith: leave Parramatta Station, Platform 4 due 10:19, expected 10:20; arrive Westmead Station, Platform 2 due 10:22, expected 10:23"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T1",
+    "reply": "No alerts stored for this line."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": 10,
+ "title": "Station notice that does not stop the trip",
+ "question": "Redfern to Chatswood now, any problems?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "Real station notice. Times are made up.",
+ "expect": "Not affected. The Central entrance notice does not matter to someone staying on the train.",
+ "must": [
+  "15:5[0-9]|3[:.]5\\d"
+ ],
+ "must_not": [
+  "you (are|will be|\\'re) affected"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Redfern",
+    "reply": "Redfern, station_id 201510, lines T1, T2, T3, T4, T7, T8, T9"
+   },
+   {
+    "key": "Chatswood",
+    "reply": "Chatswood, station_id 206710, lines M1, T1, T9"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Redfern to Chatswood",
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T1 to Berowra via Gordon: leave Redfern Station, Platform 3 due 15:53, expected 15:53; arrive Chatswood Station, Platform 4 due 16:17, expected 16:18"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T1",
+    "reply": "Station Update - Central\nstarts Wed 09 Dec 14:32, ends open ended\nThe Chalmers Street entry and exit near the Dental Hospital is closed until further notice. Please use another entrance or exit"
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

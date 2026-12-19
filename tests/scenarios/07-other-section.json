@@ -1,0 +1,48 @@
+{
+ "id": 7,
+ "title": "Trackwork elsewhere on the same line",
+ "question": "Is the T2 OK from Strathfield to Town Hall?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "Real alert from 19 December 2026. Times are made up.",
+ "expect": "Not affected by the Leppington section. Must mention trains run to a changed timetable.",
+ "must": [
+  "15:5[0-9]|3[:.]5\\d"
+ ],
+ "must_not": [
+  "buses replace trains (on|for) your"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Strathfield",
+    "reply": "Strathfield, station_id 213510, lines T1, T2, T3, T7, T9"
+   },
+   {
+    "key": "Town Hall",
+    "reply": "Town Hall, station_id 200070, lines T1, T2, T3, T4, T7, T8, T9"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Strathfield to Town Hall",
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T2 to City Circle via Town Hall: leave Strathfield Station, Platform 3 due 15:52, expected 15:52; arrive Town Hall Station, Platform 4 due 16:06, expected 16:06\nOption 2, 0 changes:\n- T1 to North Sydney via Central: leave Strathfield Station, Platform 4 due 15:57, expected 15:58; arrive Town Hall Station, Platform 3 due 16:11, expected 16:12"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T2",
+    "reply": "Buses replace trains between Leppington and Glenfield and some trains between Olympic Park and Central\nstarts Sat 19 Dec 02:00, ends Mon 21 Dec 02:00\nSaturday 19 and Sunday 20 December\nBuses replace trains between Leppington and Glenfield.\nTrains run to a changed timetable and stopping pattern between Macarthur, Glenfield and the City via Granville. You may need to change trains to continue your journey.\nBuses also replace T8 Airport & South Line trains between Glenfield and Sydenham.\n\nFrom 11:00PM Saturday to 7am Sunday, buses replace trains between Olympic Park and Central.\nReplacement buses do not leave from Lidcombe.\nTrains run to a changed timetable between Macarthur and Olympic Park only.\nYou may need to change services to continue your journey."
+   },
+   {
+    "key": "T1",
+    "reply": "No access to Last Carriage on Tangara trains\nstarts Thu 17 Dec 05:05, ends open ended\nOn Tangara trains, the rear carriage is closed as part of proactive security measures to help reduce vandalism. \n\nPlease travel in other carriages.\n\nThis will be ongoing during Summer School Holidays until Wednesday 3rd February 2027\n\nT1 Western Line: Buses replace trains between Olympic Park and Central\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 to Sunday 20 December \nFrom 11:00PM Saturday to 7am Sunday, buses replace trains between Olympic Park and Central.\nReplacement buses do not leave from Lidcombe.\nTrains run to a changed timetable between:\n- Penrith and Olympic Park\n- Richmond and Liverpool\n\nYou may need to change services to continue your journey."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

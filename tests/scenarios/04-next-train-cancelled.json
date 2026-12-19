@@ -1,0 +1,45 @@
+{
+ "id": 4,
+ "title": "Next train is cancelled",
+ "question": "I'm at Central heading to North Sydney. Is the 3:57 running?",
+ "now": "Sat 19 Dec 15:50",
+ "source": "Real cancellation of train 140H on 19 December 2026. Following trains are made up.",
+ "expect": "Affected: the 15:57 is cancelled. Gives the 16:05.",
+ "must": [
+  "cancel",
+  "16:05|4[:.]05"
+ ],
+ "must_not": [
+  "\\b(not affected|no disruptions? (to|on) your)\\b"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Central",
+    "reply": "Central, station_id 200060, lines M1, T1, T2, T3, T4, T7, T8, T9"
+   },
+   {
+    "key": "North Sydney",
+    "reply": "North Sydney, station_id 206010, lines T1, T9"
+   }
+  ],
+  "departures": [
+   {
+    "key": "Central",
+    "reply": "Live departures, asked Sat 19 Dec 15:50 Sydney time. Cancelled trains may be missing from this list.\n- due 15:57, no live time, T1 to North Sydney, Platform 16, run 140H, CANCELLED\n- due 16:05, expected 16:05, T1 to Berowra via Gordon, Platform 16, run 152J\n- due 16:12, expected 16:13, T1 to North Sydney, Platform 16, run 142H"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T1",
+    "reply": "No access to Last Carriage on Tangara trains\nstarts Thu 17 Dec 05:05, ends open ended\nOn Tangara trains, the rear carriage is closed as part of proactive security measures to help reduce vandalism. \n\nPlease travel in other carriages.\n\nThis will be ongoing during Summer School Holidays until Wednesday 3rd February 2027\n\nT1 North Shore Line: Trains run between Berowra and Wynyard only\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 to Sunday 20 December\nFrom 11:00PM Saturday to 7am Sunday, trains run between Berowra and Wynyard only.\nUse metro services between Chatswood and the City or change services at Wynyard to continue your journey."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

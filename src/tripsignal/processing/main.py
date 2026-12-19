@@ -173,12 +173,17 @@ def print_station(e: Engine, query: str, minutes: int, now: datetime, tz) -> int
         print("  None in the live feeds.")
 
     lines = {d["line"] for d in e.trips.values() for s in d["stops"] if s["station"] == name}
-    at, week = iso(now), iso(now + timedelta(days=7))
+    # Trackwork can already be under way before its alert's official start, so today's alerts go together.
+    soon, week = iso(now + timedelta(hours=24)), iso(now + timedelta(days=7))
     near = [d for d in e.alerts.values() if d["in_feed"] and (
         name in d["stations"] if d["stations"] else lines & set(d["lines"]))]
+
+
+    def current(d: dict) -> bool:
+        return in_force(d, iso(now)) or any(p["start"] and iso(now) < p["start"] <= soon for p in d["periods"])
     print(f"\nAlerts for {name} and its lines ({', '.join(sorted(lines)) or 'none seen'})")
-    for label, chosen in (("In force", [d for d in near if in_force(d, at)]), ("Next 7 days", [
-            d for d in near if not in_force(d, at) and any(p["start"] and at < p["start"] < week for p in d["periods"])])):
+    for label, chosen in (("In force or starting within 24 hours", [d for d in near if current(d)]), ("Next 7 days", [
+            d for d in near if not current(d) and any(p["start"] and soon < p["start"] < week for p in d["periods"])])):
         print(f"  {label}: {len(chosen)}")
         for d in sorted(chosen, key=lambda d: (d["periods"][0]["start"] or "" if d["periods"] else "", d["_id"])):
             print(f"    [{', '.join(d['lines'])}] {d['title']}")

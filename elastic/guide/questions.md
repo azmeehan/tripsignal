@@ -2,10 +2,10 @@
 
 | Question | Steps |
 |---|---|
-| "How do I get from A to B?" or "Will I make it by 5?" | Find both stations. Plan the trip. Check alerts in force for each line used |
+| "How do I get from A to B?" or "Will I make it by 5?" | Find both stations. Plan the trip. Check line alerts for each line used |
 | "What's next from A?" | Find the station. Get departures |
-| "Is the T1 running?" | Check alerts in force for the line. Get departures from one or two main stations on it |
-| "Is there trackwork this weekend?" | Check upcoming alerts, and alerts already in force |
+| "Is the T1 running?" | Check line alerts. Get departures from one or two main stations on it |
+| "Is there trackwork this weekend?" | Check both line alerts and upcoming alerts |
 | "Is this train usually late?" | Look up the train's history, then the line's history. Say how many days it covers |
 | "Is today worse than usual?" | Compare the line's history with today's departures. Say if there are too few days to judge |
 

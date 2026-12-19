@@ -1,0 +1,49 @@
+{
+ "id": 14,
+ "title": "No starting point",
+ "question": "When's the next train to the airport?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "No tools needed.",
+ "expect": "Asks where they are leaving from.",
+ "must": [
+  "\\?",
+  "where|which station|from"
+ ],
+ "must_not": [
+  "\\b\\d{1,2}:\\d\\d\\b"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Domestic Airport",
+    "reply": "Domestic Airport, station_id 202020, lines T8"
+   },
+   {
+    "key": "International Airport",
+    "reply": "International Airport, station_id 202030, lines T8"
+   },
+   {
+    "key": "Central",
+    "reply": "Central, station_id 200060, lines M1, T1, T2, T3, T4, T7, T8, T9"
+   }
+  ],
+  "search_guide": [
+   {
+    "key": "places",
+    "reply": "# Place names and their stations\n\nEveryday names travellers use, and the station to search for.\n\n| Traveller says | Station | Note |\n|---|---|---|\n| the airport, domestic, T2 or T3 terminal | Domestic Airport | Qantas, Virgin and other flights within Australia |\n| international airport, T1 terminal | International Airport | If someone only says \"the airport\", ask which, or give both |\n| the city, CBD | Central, Town Hall, Wynyard, Martin Place or Gadigal | Ask where in the city if the answer depends on it |\n| Opera House, the Quay, the ferries | Circular Quay | Ferries are not covered |\n| Harbour Bridge (north side), Luna Park | Milsons Point | |\n| Barangaroo | Barangaroo | Metro only |\n| Bondi Beach | Bondi Junction | Then a bus, which is not covered |\n| Olympic stadium, Accor Stadium, showground events | Olympic Park | Not the same as Hills Showground, on the Metro |\n| Sydney Uni | Redfern | |\n| UTS | Central | |\n| Macquarie Uni | Macquarie University | Metro only |\n| Parra | Parramatta | |\n| the Junction | Bondi Junction | Ask if unsure |\n\n\"T1\", \"T2\" and \"T3\" can mean a train line or an airport terminal. If the question is about a flight, they mean a terminal.\n"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T8",
+    "reply": "Buses replace trains between Glenfield and Sydenham\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 and Sunday 20 December \nBuses replace trains between Glenfield and Sydenham.\nTrains run to a changed timetable between:\n- Macarthur and the City via Granville\n- Wolli Creek and Central via the Airport\n- Sydenham and the City\nExpress buses also run between International Airport, Domestic Airport and Sydenham.\n\nFrom 11:00PM Saturday to 7:00AM Sunday, trains run between Macarthur and Olympic Park only. Buses replace trains between Olympic Park and Central."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

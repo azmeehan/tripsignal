@@ -1,0 +1,67 @@
+# Route options between two stations, trimmed to what the agent needs.
+version: "1"
+name: TripSignal plan trip
+description: Up to 4 ways to travel between two stations, live from Transport for NSW.
+enabled: true
+tags: ["tripsignal"]
+triggers:
+  - type: manual
+    inputs:          # must sit on the trigger: Elastic ignores them at the top level
+      - name: origin_id
+        type: string
+        required: true
+        description: Station ID from find_stop
+      - name: destination_id
+        type: string
+        required: true
+        description: Station ID from find_stop
+      - name: timing
+        type: choice
+        options: ["dep", "arr"]
+        default: "dep"
+        description: dep to leave after the time, arr to arrive before it
+      - name: date
+        type: string
+        default: "{{ now | date: '%Y%m%d', 'Australia/Sydney' }}"
+        description: Sydney date as YYYYMMDD. Leave out for today
+      - name: time
+        type: string
+        default: "{{ now | date: '%H%M', 'Australia/Sydney' }}"
+        description: Sydney time as HHMM on a 24-hour clock. Leave out for now
+outputs:
+  - name: text
+    type: string
+settings:
+  timeout: "50s"
+  max-step-size: "5mb"
+steps:
+  - name: get
+    type: http
+    connector-id: tripsignal-tfnsw
+    timeout: "30s"
+    on-failure:
+      continue: true
+    with:
+      method: GET
+      path: /trip
+      query:
+        outputFormat: rapidJSON
+        coordOutputFormat: "EPSG:4326"
+        depArrMacro: "{{ inputs.timing }}"
+        itdDate: "{{ inputs.date }}"
+        itdTime: "{{ inputs.time }}"
+        type_origin: any
+        name_origin: "{{ inputs.origin_id }}"
+        type_destination: any
+        name_destination: "{{ inputs.destination_id }}"
+        calcNumberOfTrips: "4"
+        TfNSWTR: "true"
+  - name: reply
+    type: workflow.output
+    with:
+      text: |-
+        {% if steps.get.output.data.journeys.size > 0 %}Route options, asked {{ now | date: '%a %d %b %H:%M', 'Australia/Sydney' }} Sydney time.
+        {% for j in steps.get.output.data.journeys %}Option {{ forloop.index }}, {{ j.interchanges | default: 0 }} changes{% if j.isCancelled %}, CANCELLED{% endif %}:
+        {% for l in j.legs %}{% if l.transportation.disassembledName %}- {{ l.transportation.disassembledName }} to {{ l.transportation.destination.name }}: leave {{ l.origin.disassembledName | default: l.origin.name }} due {{ l.origin.departureTimePlanned | date: '%H:%M', 'Australia/Sydney' }}, {% if l.origin.departureTimeEstimated and l.isRealtimeControlled %}expected {{ l.origin.departureTimeEstimated | date: '%H:%M', 'Australia/Sydney' }}{% else %}no live time{% endif %}; arrive {{ l.destination.disassembledName | default: l.destination.name }} due {{ l.destination.arrivalTimePlanned | date: '%H:%M', 'Australia/Sydney' }}, {% if l.destination.arrivalTimeEstimated and l.isRealtimeControlled %}expected {{ l.destination.arrivalTimeEstimated | date: '%H:%M', 'Australia/Sydney' }}{% else %}no live time{% endif %}{% if l.isCancelled %}, CANCELLED{% endif %}{% if l.transportation.product.class == 5 %} (bus){% endif %}
+        {% else %}- walk about {{ l.duration | divided_by: 60 }} min to {{ l.destination.disassembledName | default: l.destination.name }}
+        {% endif %}{% endfor %}{% endfor %}{% else %}No routes were returned. Live status is unknown. This does not mean the trip is impossible.{% endif %}

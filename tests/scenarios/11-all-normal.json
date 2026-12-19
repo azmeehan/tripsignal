@@ -1,0 +1,43 @@
+{
+ "id": 11,
+ "title": "Everything is normal",
+ "question": "Any trouble on my trip from Epping to Barangaroo?",
+ "now": "Tue 12 Jan 10:15",
+ "source": "Made up.",
+ "expect": "Not affected. Says what was checked and how old it is.",
+ "must": [
+  "10:2\\d",
+  "22 min|checked|as of|alerts?"
+ ],
+ "must_not": [],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Epping",
+    "reply": "Epping, station_id 212110, lines M1, T9"
+   },
+   {
+    "key": "Barangaroo",
+    "reply": "Barangaroo, station_id 200046, lines M1"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Epping to Barangaroo",
+    "reply": "Route options, asked Tue 12 Jan 10:15 Sydney time.\nOption 1, 0 changes:\n- M1 to Bankstown: leave Epping Station, Platform 6 due 10:21, expected 10:21; arrive Barangaroo Station, Platform 1 due 10:44, expected 10:44"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "M1",
+    "reply": "No alerts stored for this line."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

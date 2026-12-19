@@ -1,0 +1,50 @@
+{
+ "id": 8,
+ "title": "Trackwork starts next week",
+ "question": "Can I get a train from Lidcombe to Bankstown now?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "Real alerts. Times are made up.",
+ "expect": "Not affected now. May mention changes tonight from 11 pm, or from 26 December.",
+ "must": [
+  "15:5[0-9]|3[:.]5\\d"
+ ],
+ "must_not": [
+  "buses (are )?replac\\w+ trains (right )?now"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Lidcombe",
+    "reply": "Lidcombe, station_id 214110, lines T1, T2, T3, T6, T7"
+   },
+   {
+    "key": "Bankstown",
+    "reply": "Bankstown, station_id 220010, lines M1, T2, T3, T6"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Lidcombe to Bankstown",
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 0 changes:\n- T6 to Bankstown: leave Lidcombe Station, Platform 1 due 15:55, expected 15:55; arrive Bankstown Station, Platform 1 due 16:08, expected 16:08"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T6",
+    "reply": "Trains run to a changed timetable and reduced frequency\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 to Sunday 20 December \nFrom 11:00PM Saturday to 7:00AM Sunday, trains run to a changed timetable and reduced frequency, every 30 minutes."
+   }
+  ],
+  "upcoming_alerts": [
+   {
+    "key": "T6",
+    "reply": "Buses replace trains between Lidcombe and Olympic Park\nstarts Sat 26 Dec 02:00, ends Tue 29 Dec 02:00\nSaturday 26 to Monday 28 December \nBuses replace trains between Lidcombe and Olympic Park.\nTrains run to a changed timetable between:\n- Liverpool and Bankstown\n- Bankstown and Lidcombe\n- Olympic Park and the City\nChange at:\n- Bankstown for metro services to the City, or\n- Lidcombe for buses to Olympic Park."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

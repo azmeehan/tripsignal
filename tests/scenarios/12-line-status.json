@@ -1,0 +1,44 @@
+{
+ "id": 12,
+ "title": "Is the line running?",
+ "question": "Is the T4 running?",
+ "now": "Tue 12 Jan 10:15",
+ "source": "Made up.",
+ "expect": "No alerts stored, with their age, and trains are running.",
+ "must": [
+  "22 min|minutes? (ago|old)|checked"
+ ],
+ "must_not": [
+  "nothing is cancelled|no cancellations"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Central",
+    "reply": "Central, station_id 200060, lines M1, T1, T2, T3, T4, T7, T8, T9"
+   },
+   {
+    "key": "Hurstville",
+    "reply": "Hurstville, station_id 222010, lines T4"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T4",
+    "reply": "No alerts stored for this line."
+   }
+  ],
+  "departures": [
+   {
+    "key": "Central",
+    "reply": "Live departures, asked Tue 12 Jan 10:15 Sydney time. Cancelled trains may be missing from this list.\n- due 10:18, expected 10:18, T4 to Cronulla via Kogarah, Platform 25, run 605H\n- due 10:22, expected 10:23, T4 to Bondi Junction, Platform 24, run 611J\n- due 10:28, no live time, T4 to Waterfall, Platform 25, run 607H"
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

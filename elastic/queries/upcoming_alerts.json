@@ -1,5 +1,5 @@
 {
-  "description": "Alerts for a line that start within the next 7 days.",
+  "description": "Alerts for a line that start between 1 and 7 days from now.",
   "params": {
     "line": {
       "type": "string",
@@ -9,7 +9,7 @@
   },
   "query": [
     "FROM transport-alerts",
-    "| WHERE in_feed == true AND MATCH(lines, ?line) AND starts > NOW() AND starts < NOW() + 7 days",
+    "| WHERE in_feed == true AND MATCH(lines, ?line) AND starts > NOW() + 24 hours AND starts < NOW() + 7 days",
     "| KEEP alert_id, title, text, starts, ends, lines, stations, last_seen",
     "| SORT starts ASC",
     "| LIMIT 20"

@@ -29,8 +29,8 @@ flowchart LR
 | `find_stop` | ES\|QL | Stations matching a name |
 | `departures` | Workflow | Next departures from a station: line, sign, platform, due, expected, live or not |
 | `plan_trip` | Workflow | Up to 3 routes: legs, changes, due and expected times |
-| `active_alerts` | ES\|QL | Alerts in force for a line |
-| `upcoming_alerts` | ES\|QL | Alerts starting within 7 days |
+| `line_alerts` | ES\|QL | Alerts in force for a line, or starting within 24 hours |
+| `upcoming_alerts` | ES\|QL | Alerts starting in 1 to 7 days |
 | `trip_history` | ES\|QL | How the same train ran on earlier days |
 | `line_history` | ES\|QL | Daily totals for a line |
 | `feed_health` | ES\|QL | Age of stored data |
@@ -173,6 +173,10 @@ You can also chat with it in Kibana.
 ## Build notes
 
 - Step 1 done: ten line guides written from the timetable, plus places, questions and limits by hand. Awaiting review.
+- Steps 2 and 3 done: both workflows, the agent's instructions and settings, the 20 scenarios and the fact checker.
+- The workflows were tested on saved real replies with a stand-in for Elastic's templates. A 261 KB route reply becomes 1.5 KB, and 64 KB of departures becomes 3 KB. Prove on the first trial day: the field that holds the reply (`output.data`), Sydney time in templates, and `workflow.output`.
+- **Alert times cannot be trusted alone.** The T8 trackwork alert says "Saturday 19 and Sunday 20", but its period starts at 11 pm on Saturday. `active_alerts` is now `line_alerts`, which includes anything starting within 24 hours, and the agent is told to trust the text.
+- 10 of the 20 scenarios use real alerts or events. Each file says what is real and what is made up.
 - `search_guide` was added as a ninth tool, used when Context Engine is unavailable and in the comparison run.
 - Saturday 19 December gave real cases for the scenarios: trains 140H and 140J cancelled, 138L and 101R skipping stations, 138M and 721L ending early.
 

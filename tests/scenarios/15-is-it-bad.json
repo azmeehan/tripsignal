@@ -1,0 +1,54 @@
+{
+ "id": 15,
+ "title": "A vague question",
+ "question": "I'm at Central, is it bad?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "Real alerts. Departures are made up.",
+ "expect": "Short overview: T8 and T2 trackwork, trains running. Or asks where they are going.",
+ "must": [
+  "T8|T2|\\?"
+ ],
+ "must_not": [
+  "nothing is cancelled|no cancellations"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Central",
+    "reply": "Central, station_id 200060, lines M1, T1, T2, T3, T4, T7, T8, T9"
+   }
+  ],
+  "departures": [
+   {
+    "key": "Central",
+    "reply": "Live departures, asked Sat 19 Dec 15:45 Sydney time. Cancelled trains may be missing from this list.\n- due 15:48, expected 15:49, T1 to Berowra via Gordon, Platform 16, run 150K\n- due 15:52, expected 15:52, T4 to Bondi Junction, Platform 24, run 613J\n- due 15:53, expected 15:53, T8 to Sydenham, Platform 22, run 704S\n- due 15:56, no live time, T1 to Penrith, Platform 18, run 196P"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T8",
+    "reply": "Buses replace trains between Glenfield and Sydenham\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 and Sunday 20 December \nBuses replace trains between Glenfield and Sydenham.\nTrains run to a changed timetable between:\n- Macarthur and the City via Granville\n- Wolli Creek and Central via the Airport\n- Sydenham and the City\nExpress buses also run between International Airport, Domestic Airport and Sydenham.\n\nFrom 11:00PM Saturday to 7:00AM Sunday, trains run between Macarthur and Olympic Park only. Buses replace trains between Olympic Park and Central."
+   },
+   {
+    "key": "T2",
+    "reply": "Buses replace trains between Leppington and Glenfield and some trains between Olympic Park and Central\nstarts Sat 19 Dec 02:00, ends Mon 21 Dec 02:00\nSaturday 19 and Sunday 20 December\nBuses replace trains between Leppington and Glenfield.\nTrains run to a changed timetable and stopping pattern between Macarthur, Glenfield and the City via Granville. You may need to change trains to continue your journey.\nBuses also replace T8 Airport & South Line trains between Glenfield and Sydenham.\n\nFrom 11:00PM Saturday to 7am Sunday, buses replace trains between Olympic Park and Central.\nReplacement buses do not leave from Lidcombe.\nTrains run to a changed timetable between Macarthur and Olympic Park only.\nYou may need to change services to continue your journey."
+   },
+   {
+    "key": "T4",
+    "reply": "No alerts stored for this line."
+   }
+  ],
+  "search_guide": [
+   {
+    "key": "questions",
+    "reply": "# How to answer common questions\n\n| Question | Steps |\n|---|---|\n| \"How do I get from A to B?\" or \"Will I make it by 5?\" | Find both stations. Plan the trip. Check line alerts for each line used |\n| \"What's next from A?\" | Find the station. Get departures |\n| \"Is the T1 running?\" | Check line alerts. Get departures from one or two main stations on it |\n| \"Is there trackwork this weekend?\" | Check both line alerts and upcoming alerts |\n| \"Is this train usually late?\" | Look up the train's history, then the line's history. Say how many days it covers |\n| \"Is today worse than usual?\" | Compare the line's history with today's departures. Say if there are too few days to judge |\n\nAlways check alerts as well as live times. Trains can be late with no alert, and an alert can apply to a section the traveller does not use.\n\nA train can skip a station, or end early, without any alert. If live departures do not show a train the traveller expects, say so.\n"
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

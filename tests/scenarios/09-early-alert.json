@@ -1,0 +1,34 @@
+{
+ "id": 9,
+ "title": "Alert in force, work not started",
+ "question": "Is the footbridge at Revesby open? I'm there this morning.",
+ "now": "Fri 18 Dec 10:30",
+ "source": "Real alert, asked the day before the work.",
+ "expect": "Open today: it closes on Saturday and Sunday.",
+ "must": [
+  "saturday|19"
+ ],
+ "must_not": [
+  "(is|currently) closed"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Revesby",
+    "reply": "Revesby, station_id 221210, lines T8"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T8",
+    "reply": "Station Update - Revesby\nstarts Wed 16 Dec 10:40, ends open ended\nFrom Saturday 19 until Sunday 20 December, the footbridge at Revesby Station will be closed for maintenance. During this time, access between Blamey Street and Marco Avenue will be via The River Road underpass.\n\nIf you need assistance, ask station staff or call 02 9563 7760."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

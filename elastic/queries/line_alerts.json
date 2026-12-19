@@ -1,5 +1,5 @@
 {
-  "description": "Alerts in force now for a line. Read the text: some start before the disruption does.",
+  "description": "Alerts for a line that are in force or start within the next 24 hours. Use this for any trip today. The dates in the text matter more than starts and ends: trackwork can be under way before an alert's start time.",
   "params": {
     "line": {
       "type": "string",
@@ -10,7 +10,7 @@
   "query": [
     "FROM transport-alerts",
     "| WHERE in_feed == true AND MATCH(lines, ?line)",
-    "    AND (starts IS NULL OR starts <= NOW()) AND (ends IS NULL OR ends > NOW())",
+    "    AND (starts IS NULL OR starts <= NOW() + 24 hours) AND (ends IS NULL OR ends > NOW())",
     "| KEEP alert_id, title, text, starts, ends, lines, stations, last_seen",
     "| SORT starts DESC",
     "| LIMIT 20"

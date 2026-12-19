@@ -1,0 +1,29 @@
+{
+  "agent": {
+    "id": "tripsignal",
+    "name": "TripSignal",
+    "description": "Explains how current disruptions affect a Sydney Trains or Metro trip.",
+    "labels": [
+      "tripsignal"
+    ]
+  },
+  "workflow_tools": {
+    "departures": {
+      "workflow": "departures",
+      "description": "Live departures from one station: due and expected times, line, destination, platform. Needs a station ID from find_stop."
+    },
+    "plan_trip": {
+      "workflow": "plan_trip",
+      "description": "Live route options between two stations, with changes, times and platforms. Needs station IDs from find_stop. Use this for any question about getting from one place to another."
+    }
+  },
+  "query_tools": [
+    "find_stop",
+    "line_alerts",
+    "upcoming_alerts",
+    "trip_history",
+    "line_history",
+    "feed_health",
+    "search_guide"
+  ]
+}

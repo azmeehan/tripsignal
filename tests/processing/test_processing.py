@@ -425,13 +425,13 @@ def test_station_view(world, capsys):
     world.save("trains-trip-updates", DAY, message(DAY, trip("t-day", stops=stop("A1", 180) + stop("C1", 180))))
     world.save("metro-trip-updates", DAY, message(DAY, trip("m-day", "SMNW_M1", 3, "20261218", stop("A1", 436))))
     world.save("trains-alerts", DAY, message(DAY, an_alert("now", "Lift closed", ["R1"], ["A1"], t - 60),
-                                             an_alert("soon", "Trackwork", ["R1"], (), t + 86400, t + 90000)))
+                                             an_alert("soon", "Trackwork", ["R1"], (), t + 90000, t + 99000)))
     e = world.engine()
     e.catch_up()
     assert print_station(e, "alpha", 60, DAY, SYD) == 0
     out = capsys.readouterr().out
     assert "10:00  10:03  T1" in out and "3 min late" in out and "CANCELLED" in out and "436" not in out
-    assert out.index("In force: 1") < out.index("Lift closed") < out.index("Next 7 days: 1") < out.index("Trackwork")
+    assert out.index("within 24 hours: 1") < out.index("Lift closed") < out.index("Next 7 days: 1") < out.index("Trackwork")
     assert "WARNING" not in out
     print_station(e, "Alpha", 60, DAY + timedelta(minutes=10), SYD)
     assert "WARNING" in capsys.readouterr().out

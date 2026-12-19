@@ -1,0 +1,51 @@
+{
+ "id": 18,
+ "title": "Trip Planner is down",
+ "question": "When's the next T4 from Town Hall to Kogarah?",
+ "now": "Tue 12 Jan 10:15",
+ "source": "Made up.",
+ "expect": "Says live times are unavailable. Reports alerts. Gives no times.",
+ "must": [
+  "live|couldn\\'t|could not|unavailable|unable"
+ ],
+ "must_not": [
+  "\\b(1[0-9]|[1-9]):[0-5]\\d\\b",
+  "no trains"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Town Hall",
+    "reply": "Town Hall, station_id 200070, lines T1, T2, T3, T4, T7, T8, T9"
+   },
+   {
+    "key": "Kogarah",
+    "reply": "Kogarah, station_id 221710, lines T4"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Town Hall to Kogarah",
+    "reply": "No routes were returned. Live status is unknown. This does not mean the trip is impossible."
+   }
+  ],
+  "departures": [
+   {
+    "key": "Town Hall",
+    "reply": "No departures were returned. Live status is unknown. This does not mean there are no trains or no problems."
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T4",
+    "reply": "No alerts stored for this line."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}

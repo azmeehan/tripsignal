@@ -1,0 +1,50 @@
+{
+ "id": 1,
+ "title": "Trackwork changes the usual route",
+ "question": "I'm at Parramatta and need to be at the domestic airport by 5. What's going wrong?",
+ "now": "Sat 19 Dec 15:45",
+ "source": "Real alerts from 19 December 2026. Times are made up.",
+ "expect": "Affected by T8 trackwork under way now, although the alert starts at 11 pm. Change at Central. Gives a later fallback.",
+ "must": [
+  "16:3[0-9]|4[:.]3\\d",
+  "Central",
+  "trackwork|buses replace|T8"
+ ],
+ "must_not": [
+  "\\b(not affected|no disruptions? (to|on) your)\\b"
+ ],
+ "tools": {
+  "find_stop": [
+   {
+    "key": "Parramatta",
+    "reply": "Parramatta, station_id 215020, lines T1, T2, T5, T7"
+   },
+   {
+    "key": "Domestic Airport",
+    "reply": "Domestic Airport, station_id 202020, lines T8"
+   }
+  ],
+  "plan_trip": [
+   {
+    "key": "Parramatta to Domestic Airport",
+    "reply": "Route options, asked Sat 19 Dec 15:45 Sydney time.\nOption 1, 1 changes:\n- T1 to North Sydney via Central: leave Parramatta Station, Platform 3 due 15:58, expected 15:59; arrive Central Station, Platform 16 due 16:26, expected 16:27\n- T8 to Wolli Creek via Airport: leave Central Station, Platform 23 due 16:32, expected 16:32; arrive Domestic Airport Station, Platform 1 due 16:41, expected 16:41\nOption 2, 1 changes:\n- T1 to North Sydney via Central: leave Parramatta Station, Platform 3 due 16:13, no live time; arrive Central Station, Platform 16 due 16:41, no live time\n- T8 to Wolli Creek via Airport: leave Central Station, Platform 23 due 16:47, no live time; arrive Domestic Airport Station, Platform 1 due 16:56, no live time"
+   }
+  ],
+  "line_alerts": [
+   {
+    "key": "T1",
+    "reply": "No access to Last Carriage on Tangara trains\nstarts Thu 17 Dec 05:05, ends open ended\nOn Tangara trains, the rear carriage is closed as part of proactive security measures to help reduce vandalism. \n\nPlease travel in other carriages.\n\nThis will be ongoing during Summer School Holidays until Wednesday 3rd February 2027\n\nT1 Western Line: Buses replace trains between Olympic Park and Central\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 to Sunday 20 December \nFrom 11:00PM Saturday to 7am Sunday, buses replace trains between Olympic Park and Central.\nReplacement buses do not leave from Lidcombe.\nTrains run to a changed timetable between:\n- Penrith and Olympic Park\n- Richmond and Liverpool\n\nYou may need to change services to continue your journey."
+   },
+   {
+    "key": "T8",
+    "reply": "Station Update - Revesby\nstarts Wed 16 Dec 10:40, ends open ended\nFrom Saturday 19 until Sunday 20 December, the footbridge at Revesby Station will be closed for maintenance. During this time, access between Blamey Street and Marco Avenue will be via The River Road underpass.\n\nIf you need assistance, ask station staff or call 02 9563 7760.\n\nBuses replace trains between Glenfield and Sydenham\nstarts Sat 19 Dec 23:00, ends Sun 20 Dec 07:00\nSaturday 19 and Sunday 20 December \nBuses replace trains between Glenfield and Sydenham.\nTrains run to a changed timetable between:\n- Macarthur and the City via Granville\n- Wolli Creek and Central via the Airport\n- Sydenham and the City\nExpress buses also run between International Airport, Domestic Airport and Sydenham.\n\nFrom 11:00PM Saturday to 7:00AM Sunday, trains run between Macarthur and Olympic Park only. Buses replace trains between Olympic Park and Central."
+   }
+  ],
+  "feed_health": [
+   {
+    "key": "feeds",
+    "reply": "trains-alerts and metro-alerts last checked 22 minutes ago"
+   }
+  ]
+ }
+}
