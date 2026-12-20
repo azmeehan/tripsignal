@@ -26,6 +26,7 @@ class Elastic(ThreadingHTTPServer):
         self.fail, self.lock, self.phases = [], threading.Lock(), ["initializing", "initialized"]
         self.saved, self.context, self.reply = {}, True, None
         self.open_root, self.slow_login = False, 0     # see test_up_waits_until_the_new_password_works
+        self.flaky_login = 0        # see test_up_rides_out_a_login_that_comes_and_goes
         super().__init__(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server_port}"
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -116,6 +117,9 @@ class Elastic(ThreadingHTTPServer):
         if path == "/" and self.open_root:
             return 200, {}
         admin = auth == "Basic " + base64.b64encode(f"admin:{PASSWORD}".encode()).decode()
+        if admin and self.flaky_login and path != "/_security/_authenticate":
+            self.flaky_login -= 1
+            return 401, {"error": {"reason": f"unable to authenticate user [admin] for REST request [{path}]"}}
         if admin and self.slow_login:
             self.slow_login -= 1
             return 401, {"error": {"reason": "unable to authenticate user [admin]"}}
@@ -216,6 +220,7 @@ def elastic(monkeypatch):
     monkeypatch.setattr(cloud, "API", e.url)
     monkeypatch.setattr(cloud, "POLL_SECONDS", 0)
     monkeypatch.setattr(http, "WAITS", (0, 0))
+    monkeypatch.setattr(http, "LOGIN_WAIT", 0, raising=False)
     monkeypatch.setattr(load, "WAITS", (0, 0))
     yield e
     e.shutdown()
@@ -279,6 +284,13 @@ def test_connector_says_it_has_no_login(elastic, root, go):
     code, out = go("up", answers=["yes"])
     connector = elastic.saved["/api/actions/connector/tripsignal-tfnsw"]
     assert code == 0 and connector["config"]["hasAuth"] is False and connector["config"]["authType"] is None
+
+
+def test_up_rides_out_a_login_that_comes_and_goes(elastic, root, go):
+    """20 December 2026: the new password worked for _authenticate, then was refused for /_security/api_key."""
+    elastic.flaky_login = 2
+    code, out = go("up", answers=["yes"])
+    assert code == 0 and "Everything works." in out
 
 
 def test_up_needs_a_yes(elastic, go):
