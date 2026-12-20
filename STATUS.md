@@ -4,9 +4,11 @@ Updated 20 December 2026. Claude reads this at the start of every session. Keep 
 
 ## Now
 
-Everything is built up to the point where the Elastic trial starts. All 128 tests pass, but **nothing has run against real Elastic**, only a stand-in. Expect to fix a few things on the first real day.
+**The Elastic trial started on 20 December 2026 and ends about 3 January 2027.** Project `tripsignal` is in Sydney (ap-southeast-2). `up` passes every check on real Elastic: data counts, all 7 queries, both live workflows, and the reader key cannot write. Five differences from the stand-in were found and fixed on the first day, each with a test; see the build notes in plans 0003 and 0004. All 135 tests run: 134 pass, and the optional protobuf check is skipped. Kibana: https://tripsignal-bc336a.kb.ap-southeast-2.aws.elastic.cloud
 
-We follow the AI-native SDLC playbook (https://claude.com/resources/articles/the-ai-native-sdlc-playbook): intent, spec, plan, build, test, deploy, maintain. The user approves each step before the next. The intent, the spec, plans 0001 to 0004 and the 20 model answers are approved. We are between test and deploy.
+Not yet checked from plan 0003: queries give the same answers as the local data for 3 stations, and the loader key cannot read other indices. Run `./tripsignal elastic` to see the project's age; run `down` before the trial ends if finished.
+
+We follow the AI-native SDLC playbook (https://claude.com/resources/articles/the-ai-native-sdlc-playbook): intent, spec, plan, build, test, deploy, maintain. The user approves each step before the next. The intent, the spec, plans 0001 to 0004 and the 20 model answers are approved. We are in deploy: the trial project is up.
 
 New to the project? Start with `docs/data-collection.md`.
 
@@ -23,9 +25,8 @@ New to the project? Start with `docs/data-collection.md`.
 
 1. **Collect Monday's morning peak,** 21 December, 6:30 to 9:30 am. **Lid open, charger in:** `caffeinate -i` does not stop sleep when the lid closes. Three terminals: `caffeinate -i ./tripsignal run`, `./tripsignal process` and `./tripsignal probe --watch`. An afternoon run from 3:30 to 6:30 pm is optional. Stop the watcher first, then `run`, wait a minute, then `process`. Afterwards check `status --hours 4`: at least 99% of polls should succeed while it runs. Also check that at least 99% of Sydney Trains trips match the timetable (plan 0002).
 2. **Settle how cancelled trains appear in Trip Planner** (see below), and change the agent if they are not marked.
-3. **Start the Elastic trial and run `up`.** It lasts 14 days, so not before step 1. It needs an Elastic Cloud API key in `.env`. Fix what differs from the stand-in. The list to prove is in plan 0004's build notes and plan 0003.
-4. **Run `test --only 1 4 20`** to measure tokens, then all 20, then all 20 with `--context`. Pass: 17 of 20, with nothing invented.
-5. **Ask five live questions** and check them with `compare`.
+3. **Run `test --only 1 4 20`** to measure tokens, then all 20, then all 20 with `--context`. Pass: 17 of 20, with nothing invented.
+4. **Ask five live questions** and check them with `compare`.
 
 ## Open questions
 
