@@ -74,6 +74,9 @@ class Elastic(ThreadingHTTPServer):
         extra = {"actions": {"connector_type_id"}, "tools": {"type"}, "agents": {"access_control"}}
         kind = path.split("/")[3 if path.startswith("/api/agent_builder") else 2]
         assert set(body) == fields | (extra.get(kind, set()) if method == "POST" else set()), path
+        if kind == "actions" and body["config"].get("hasAuth", True) is False and body["config"].get("authType", "basic") is not None:
+            return 400, {"statusCode": 400, "error": "Bad Request", "message": "error validating connector type config: error "
+                         "validation http action config: authType must be null or undefined if hasAuth is false"}      # seen 20 December 2026
         if kind == "tools":
             c = body["configuration"]
             if "query" in c:
@@ -269,6 +272,13 @@ def test_kibana_errors_show_their_reason(elastic, root, go):
     elastic.fail = [("POST /api/actions", 400, {"statusCode": 400, "error": "Bad Request", "message": "[config.url]: not allowed"})]
     code, out = go("up", answers=["yes"])
     assert code == 1 and "HTTP 400: [config.url]: not allowed" in out and out.count("HTTP 400") == 1
+
+
+def test_connector_says_it_has_no_login(elastic, root, go):
+    """20 December 2026: Elastic refused hasAuth false without authType given as null. The key goes in secretHeaders."""
+    code, out = go("up", answers=["yes"])
+    connector = elastic.saved["/api/actions/connector/tripsignal-tfnsw"]
+    assert code == 0 and connector["config"]["hasAuth"] is False and connector["config"]["authType"] is None
 
 
 def test_up_needs_a_yes(elastic, go):
