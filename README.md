@@ -2,7 +2,7 @@
 
 An agent that explains how current disruptions affect a Sydney Trains or Metro trip.
 
-**Status:** built, but not yet run against real Elastic. See `STATUS.md` for what is next.
+**Status:** running on an Elastic trial project since 20 December 2026. See `STATUS.md` for what is next.
 
 ## Set up (macOS)
 
@@ -60,11 +60,20 @@ NSW Trains services are not covered: Central Coast & Newcastle, Blue Mountains, 
 
 ## Elastic
 
-Not needed until the trial starts. Until then, check that your data would load:
+To check that your data would load, without sending anything:
 
 ```bash
 ./tripsignal load --dry-run
 ```
+
+### First time
+
+1. Sign up at [cloud.elastic.co](https://cloud.elastic.co) and start the free trial yourself in the console, choosing **Serverless**. Do not create a project: `up` does that. The key below cannot start the trial.
+2. In the console, create an **Elastic Cloud API key** with no organization role, **Admin** on Elasticsearch projects, **Cloud API** access only, and an expiry of about 30 days.
+3. Add it to `.env` on a line starting `ELASTIC_CLOUD_API_KEY=`.
+4. Run `./tripsignal up` and type `yes` when asked. On a new project it waits a few minutes for the login to work; that is normal.
+
+`up` also saves your Transport for NSW key in Elastic, encrypted, in a connector called "TripSignal: Transport for NSW", so Elastic can fetch live times when the agent is asked. `down` deletes it with the project.
 
 | Command | Does |
 |---|---|
@@ -75,13 +84,13 @@ Not needed until the trial starts. Until then, check that your data would load:
 | `./tripsignal elastic` | Shows the project and what is in it |
 | `./tripsignal down` | Deletes the project, after you type its name |
 
-`up` and `down` need an Elastic Cloud API key in `.env`, on a line starting `ELASTIC_CLOUD_API_KEY=`. `up` can be run again if it stops part way.
+`up` and `down` need the Elastic Cloud API key in `.env`. `up` can be run again if it stops part way: it carries on with the same project.
 
 You can also chat with the agent in Kibana, Elastic's web app; `up` prints the address. Open **Agents**, then use the agent dropdown to switch from Elastic's default agent to **TripSignal**. The two test agents only return the saved replies from the last test question, so do not chat with them. `ask` and `test` use AI tokens, which the trial covers up to its limit.
 
 Test questions use saved replies, so the right answers never change. The reports are in `data/agent/`, with each answer next to its model answer.
 
-The agent's background knowledge is in `elastic/guide/`. `./tripsignal guide` rewrites the ten line guides from the latest timetable. `places.md`, `questions.md` and `limits.md` are written by hand.
+The agent's background knowledge is in `elastic/guide/`. `up` puts it into Elastic's Context Engine when it can (it could on the trial project); otherwise the agent searches it with the `search_guide` tool. `./tripsignal guide` rewrites the ten line guides from the latest timetable. `places.md`, `questions.md` and `limits.md` are written by hand.
 
 ## Daily demo routine
 
@@ -124,6 +133,9 @@ The Mac can still sleep, which leaves gaps in the data.
 | `HTTP 404` | The feed address has changed; update `config/feeds.toml` |
 | `rate limit or daily quota reached` | Wait; the collector slows down by itself |
 | `permission denied: ./tripsignal` | Run `chmod +x tripsignal scripts/*.sh` |
+| `must start a trial before creating projects` | Start the trial yourself in the Elastic Cloud console, then run `up` again |
+| `waiting for the new login to work everywhere` | Nothing: normal on a new project. `up` waits up to 15 minutes |
+| `HTTP 401` from Elastic during `up` | Run `up` again; it carries on with the same project |
 
 ## Tests
 
@@ -133,7 +145,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-All 128 tests should run, with one skipped: it compares our feed reader with Google's `protobuf` library, which is optional. Without pyyaml and jinja2, the agent's workflow and scenario checks are skipped.
+All 135 tests should run, with one skipped: it compares our feed reader with Google's `protobuf` library, which is optional. Without pyyaml and jinja2, the agent's workflow and scenario checks are skipped.
 
 ## Data credit
 
