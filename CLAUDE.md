@@ -17,6 +17,7 @@ Sydney transport disruption agent. Sydney Trains and Metro only. Read `intent/`,
 - Never print, log or commit the API key, and never put it in a URL. Do not read `.env`.
 - Store times in UTC. Convert to Australia/Sydney only for display and the daily timetable.
 - Run the tests before calling work done. Do not edit a test to make a fix pass.
+- Fix a bug in this order, on a `fix/` branch: commit a test that fails because of the bug, then commit the fix without changing that test, then merge once all tests pass. Record the fix in the plan's build notes in the same commit.
 - `up` creates and `down` deletes a real, billable Elastic project. Never run either without being asked.
 - `ask` and `test` use paid AI tokens in the Elastic project. Never run them without being asked.
 - Everything the agent does is defined in `elastic/`. Change the files and run `up`; do not edit the agent in Kibana, because `up` overwrites it.
