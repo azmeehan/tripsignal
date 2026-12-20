@@ -144,6 +144,7 @@ Still no third-party packages.
 - `transport-feed-status` has no automatic 30-day deletion. It is too small to matter during a trial.
 - `load --dry-run` checks every document against the mappings without Elastic.
 - First trial day, 20 December: `up` created the project, then failed twice with HTTP 401 on its first request. Real Elastic answered "/" straight away but refused the newly reset admin password for a while; the stand-in had accepted it at once. `up` now waits until `/_security/_authenticate` works three times in a row, for up to 15 minutes.
+- That was not enough: on the next run the password passed that check, then was refused for `/_security/api_key`. Requests with the new password, and with the new setup key in Kibana, now retry a refused login for up to 3 minutes. That is safe even for requests that create something, since a refused login does nothing.
 
 ## Not in this plan
 

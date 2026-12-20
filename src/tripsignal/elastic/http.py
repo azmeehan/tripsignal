@@ -11,6 +11,7 @@ from tripsignal.collector.fetch import _open
 
 RETRY = (429, 502, 503, 504)
 WAITS = (1, 2, 4, 8, 16)
+LOGIN_WAIT = 5      # seconds between tries while a new login is refused
 
 
 class ElasticError(Exception):
@@ -20,11 +21,12 @@ class ElasticError(Exception):
 
 
 class Client:
-    def __init__(self, base: str, auth: str, kibana: bool = False):
+    def __init__(self, base: str, auth: str, kibana: bool = False, patience: float = 0):
+        """patience: seconds to keep retrying a refused login, for a password or key that is still new."""
         url = urlsplit(base)
         if url.scheme != "https" and url.hostname not in ("127.0.0.1", "localhost"):
             raise ConfigError("Elastic addresses must use https.")
-        self.base, self.auth, self.kibana = base.rstrip("/"), auth, kibana
+        self.base, self.auth, self.kibana, self.patience = base.rstrip("/"), auth, kibana, patience
 
     def __repr__(self) -> str:
         return f"Client({self.base})"
@@ -38,7 +40,8 @@ class Client:
             headers["Content-Type"] = "application/x-ndjson" if ndjson else "application/json"
         if self.kibana:
             headers["kbn-xsrf"] = "true"
-        for wait in (*(WAITS if retry else ()), None):
+        waits, until = iter((*(WAITS if retry else ()), None)), time.monotonic() + self.patience
+        while True:
             try:
                 req = urllib.request.Request(self.base + path, data=data, headers=headers, method=method)
                 with _open(req, timeout=timeout) as r:
@@ -47,10 +50,14 @@ class Client:
             except urllib.error.HTTPError as e:
                 with e:
                     error = ElasticError(e.code, _reason(e))
+                if e.code == 401 and time.monotonic() < until:
+                    time.sleep(LOGIN_WAIT)      # a refused login did nothing, so this is safe even with retry off
+                    continue
                 if e.code not in RETRY:
                     raise error from None
             except (OSError, http.client.HTTPException, json.JSONDecodeError) as e:
                 error = ElasticError(None, f"connection failed ({type(getattr(e, 'reason', e)).__name__})")
+            wait = next(waits)
             if wait is None:
                 raise error
             time.sleep(wait)

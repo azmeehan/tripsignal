@@ -12,6 +12,7 @@ API = "https://api.elastic-cloud.com"
 PROJECTS = "/api/v1/serverless/projects/elasticsearch"
 NAME = "tripsignal"
 READY_SECONDS, POLL_SECONDS = 900, 5
+PATIENCE = 180      # seconds a new password or setup key may still be refused here and there
 LOGINS_IN_A_ROW = 3     # a new password can work on one server before the next
 
 LOADER = {"tripsignal": {"cluster": [], "indices": [
@@ -90,7 +91,7 @@ def admin(cloud: Client, project: dict) -> Client:
     reply = cloud.send("POST", f"{PROJECTS}/{project['id']}/_reset-credentials")
     c = reply.get("credentials") or reply
     token = base64.b64encode(f"{c['username']}:{c['password']}".encode()).decode()
-    return Client(project["endpoints"]["elasticsearch"], f"Basic {token}")
+    return Client(project["endpoints"]["elasticsearch"], f"Basic {token}", patience=PATIENCE)
 
 
 def wait_login(es: Client, say) -> None:
@@ -120,7 +121,8 @@ def make_key(es: Client, name: str, role: dict, **more) -> str:
 
 def kibana_admin(es: Client, project: dict) -> Client:
     """A setup key with the administrator's rights. It expires in an hour and is never saved."""
-    return Client(project["endpoints"]["kibana"], f"ApiKey {make_key(es, 'tripsignal-setup', {}, expiration='1h')}", kibana=True)
+    key = make_key(es, "tripsignal-setup", {}, expiration="1h")
+    return Client(project["endpoints"]["kibana"], f"ApiKey {key}", kibana=True, patience=PATIENCE)
 
 
 def age_days(record: dict) -> float:
