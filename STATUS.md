@@ -8,14 +8,24 @@ Everything is built up to the point where the Elastic trial starts. All 128 test
 
 We follow the AI-native SDLC playbook (https://claude.com/resources/articles/the-ai-native-sdlc-playbook): intent, spec, plan, build, test, deploy, maintain. The user approves each step before the next. The intent, the spec, plans 0001 to 0004 and the 20 model answers are approved. We are between test and deploy.
 
+New to the project? Start with `docs/data-collection.md`.
+
+## Weekend data, checked 20 December
+
+- **Saturday 19 December, 1:10 pm to 9:11 pm: good.** Polls every 30 seconds. 8 TfNSW server errors (502, 504) around 1 pm, handled by retries.
+- **After 9:11 pm the Mac slept** with the lid closed on battery (power log: "Clamshell Sleep"). The run was meant to end about 8 pm, so nothing planned was lost. Polls after that came only in short bursts until 10:53 am Sunday. They are kept, but Saturday's daily totals undercount trains after 9 pm.
+- `load --dry-run`: 9,132 documents, 13.7 MB, all fit their indexes. Processing is caught up.
+- **Only 74% of Sydney Trains trips matched the timetable on Saturday afternoon** (Friday 99.5%, Sunday 100%; plan 0002 needs 99%). TfNSW's new timetable, fetched 1:10 pm, dropped every trip with timetable version 666, but the live feed kept sending about 120 of them all afternoon. All were in Friday's timetable. Processing only looks in the newest one. Being fixed on branch `fix/timetable-switch`; Saturday must be reprocessed afterwards. Until then these trains have no due times, and cancelled ones have no stations, so `probe --watch` cannot see them.
+- `probe --watch` caught no cancellations overnight. The newest are 140H and 140J on Saturday.
+- Plan 0001 replaced the 24-hour run with three runs (Friday night, Saturday afternoon, Monday peak). Plan 0002 still says "24 hours" in places; it means those three runs.
+
 ## Next, in order
 
-1. **Check the weekend's data.** The collector was stopped on Sunday 20 December, about 11 am. Run `./tripsignal status --hours 24` and `./tripsignal load --dry-run`. Ask whether `probe --watch` caught anything overnight.
-2. **Collect Monday's morning peak,** 21 December, 6:30 to 9:30 am, in three terminals: `caffeinate -i ./tripsignal run`, `./tripsignal process` and `./tripsignal probe --watch`. An afternoon run from 3:30 to 6:30 pm is optional. Stop the watcher first, then `run`, wait a minute, then `process`.
-3. **Settle how cancelled trains appear in Trip Planner** (see below), and change the agent if they are not marked.
-4. **Start the Elastic trial and run `up`.** It lasts 14 days, so not before steps 1 and 2. It needs an Elastic Cloud API key in `.env`. Fix what differs from the stand-in. The list to prove is in plan 0004's build notes and plan 0003.
-5. **Run `test --only 1 4 20`** to measure tokens, then all 20, then all 20 with `--context`. Pass: 17 of 20, with nothing invented.
-6. **Ask five live questions** and check them with `compare`.
+1. **Collect Monday's morning peak,** 21 December, 6:30 to 9:30 am. **Lid open, charger in:** `caffeinate -i` does not stop sleep when the lid closes. Three terminals: `caffeinate -i ./tripsignal run`, `./tripsignal process` and `./tripsignal probe --watch`. An afternoon run from 3:30 to 6:30 pm is optional. Stop the watcher first, then `run`, wait a minute, then `process`. Afterwards check `status --hours 4`: at least 99% of polls should succeed while it runs. Also check that at least 99% of Sydney Trains trips match the timetable (plan 0002).
+2. **Settle how cancelled trains appear in Trip Planner** (see below), and change the agent if they are not marked.
+3. **Start the Elastic trial and run `up`.** It lasts 14 days, so not before step 1. It needs an Elastic Cloud API key in `.env`. Fix what differs from the stand-in. The list to prove is in plan 0004's build notes and plan 0003.
+4. **Run `test --only 1 4 20`** to measure tokens, then all 20, then all 20 with `--context`. Pass: 17 of 20, with nothing invented.
+5. **Ask five live questions** and check them with `compare`.
 
 ## Open questions
 
