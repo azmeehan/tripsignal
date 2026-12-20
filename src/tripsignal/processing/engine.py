@@ -14,7 +14,7 @@ from . import alerts, decode, trips
 from .timetable import Lines, Timetables
 
 TIMETABLE = {"trains": "trains-timetable", "metro": "metro-timetable"}
-OUTPUT_VERSION = 4      # change when clean documents change shape, so they are rebuilt
+OUTPUT_VERSION = 5      # change when clean documents change shape, so they are rebuilt
 KEEP_HOURS = 6      # how long finished trips stay in memory
 
 
@@ -136,9 +136,9 @@ class Engine:
             "error": rec.get("error"), **info}, at)
         self.finish_days(at)
 
-    def _table(self, mode: str, at: datetime):
+    def _table(self, mode: str, at: datetime, back: int = 0):
         stamp = f"{at.astimezone(UTC):%Y%m%dT%H%M%S}{at.microsecond // 1000:03d}Z"
-        return self.tables.at(TIMETABLE[mode], stamp)
+        return self.tables.at(TIMETABLE[mode], stamp, back)
 
     def _tables(self, at: datetime) -> list:
         return [t for t in (self._table(m, at) for m in TIMETABLE) if t]
@@ -206,7 +206,15 @@ class Engine:
     def trip(self, mode, raw, feed_at, tt, at):
         """(status, unmatched, written) or None when not covered, False when its route is unknown."""
         u = decode.trip_update(raw)
-        route = u and tt.routes.get(u.route_id)
+        if not u:
+            return False
+        if not tt.trip(u.trip_id):
+            # When a new timetable arrives, the live feed can go on sending trips from the one before it
+            # for hours. Trip IDs include the timetable version, so a match there is the same trip.
+            older = self._table(mode, at, back=1)
+            if older and older.trip(u.trip_id):
+                tt = older
+        route = tt.routes.get(u.route_id)
         if not route:
             return False
         if not route.covered:
