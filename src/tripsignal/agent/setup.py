@@ -158,6 +158,8 @@ def install(cfg: Config, es: Client, kibana: Client, say) -> bool:
         wanted[TEST_CONTEXT] = agent(cfg.root, True, True)
     for key, body in wanted.items():
         # "shared" lets you see the agent in Kibana, where you sign in as a different user.
-        _save(kibana, f"/api/agent_builder/agents/{key}", body, {"access_control": {"access_mode": "shared"}})
+        # The name can only be given when the agent is created. Elastic refuses it in an update.
+        name = body.pop("name")
+        _save(kibana, f"/api/agent_builder/agents/{key}", body, {"name": name, "access_control": {"access_mode": "shared"}})
     say(f"  {len(wanted)} agents saved: {', '.join(wanted)}.")
     return context
