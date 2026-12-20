@@ -99,7 +99,7 @@ def _connector(cfg: Config, kibana: Client) -> None:
     try:
         _save(kibana, f"/api/actions/connector/{CONNECTOR}", body, {"connector_type_id": ".http"}, at_id=True)
     except ElasticError as e:
-        raise ElasticError(e.status, str(e).replace(key, "[key]")) from None
+        raise ElasticError(e.status, e.reason.replace(key, "[key]")) from None
 
 
 def _index(es: Client, name: str, fields: dict) -> None:

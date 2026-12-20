@@ -16,7 +16,7 @@ WAITS = (1, 2, 4, 8, 16)
 class ElasticError(Exception):
     def __init__(self, status: int | None, message: str):
         super().__init__(f"HTTP {status}: {message}" if status else message)
-        self.status = status
+        self.status, self.reason = status, message
 
 
 class Client:
@@ -64,6 +64,8 @@ def _reason(e) -> str:
             error = error[0]
         if isinstance(error, dict):
             error = error.get("reason") or error.get("message") or error.get("type")
+        if isinstance(reply.get("message"), str) and reply["message"].strip():
+            error = reply["message"]        # Kibana: "error" is only a label such as "Bad Request"
         return str(error)[:300] or e.reason
     except (OSError, ValueError, AttributeError, IndexError):
         return str(e.reason)
