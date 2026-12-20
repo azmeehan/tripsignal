@@ -54,7 +54,7 @@ TfNSW's servers fail sometimes, and so do home networks.
 
 The collector runs on a MacBook and uses only Python's standard library: nothing extra to install or maintain. Its job is narrow: fetch, save, log.
 
-Making the data useful happens in a **separate step, processing**: matching trains to the timetable, dropping NSW Trains services, working out delays, separating alerts in force now from future ones. Keeping the two apart means a processing bug can never stop collection.
+Making the data useful happens in a **separate step, processing** (see `docs/data-processing.md`): matching trains to the timetable, dropping NSW Trains services, working out delays, separating alerts in force now from future ones. Keeping the two apart means a processing bug can never stop collection.
 
 ## 5. Test against real conditions
 

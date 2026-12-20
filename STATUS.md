@@ -10,7 +10,7 @@ Not yet checked from plan 0003: queries give the same answers as the local data 
 
 We follow the AI-native SDLC playbook (https://claude.com/resources/articles/the-ai-native-sdlc-playbook): intent, spec, plan, build, test, deploy, maintain. The user approves each step before the next. The intent, the spec, plans 0001 to 0004 and the 20 model answers are approved. We are in deploy: the trial project is up.
 
-New to the project? Start with `docs/data-collection.md`.
+New to the project? Start with `docs/data-collection.md`, then `docs/data-processing.md`.
 
 ## Weekend data, checked 20 December
 
