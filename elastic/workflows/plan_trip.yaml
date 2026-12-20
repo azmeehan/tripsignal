@@ -22,11 +22,11 @@ triggers:
         description: dep to leave after the time, arr to arrive before it
       - name: date
         type: string
-        default: "{{ now | date: '%Y%m%d', 'Australia/Sydney' }}"
+        default: ""
         description: Sydney date as YYYYMMDD. Leave out for today
       - name: time
         type: string
-        default: "{{ now | date: '%H%M', 'Australia/Sydney' }}"
+        default: ""
         description: Sydney time as HHMM on a 24-hour clock. Leave out for now
 outputs:
   - name: text
@@ -48,8 +48,9 @@ steps:
         outputFormat: rapidJSON
         coordOutputFormat: "EPSG:4326"
         depArrMacro: "{{ inputs.timing }}"
-        itdDate: "{{ inputs.date }}"
-        itdTime: "{{ inputs.time }}"
+        # Empty means now. The tool sends "" when the agent leaves these out, which replaces any input default.
+        itdDate: "{% if inputs.date != '' %}{{ inputs.date }}{% else %}{{ now | date: '%Y%m%d', 'Australia/Sydney' }}{% endif %}"
+        itdTime: "{% if inputs.time != '' %}{{ inputs.time }}{% else %}{{ now | date: '%H%M', 'Australia/Sydney' }}{% endif %}"
         type_origin: any
         name_origin: "{{ inputs.origin_id }}"
         type_destination: any
