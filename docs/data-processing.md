@@ -122,3 +122,5 @@ The poll log in `data/log/` uses the same idea under another name, JSON Lines (`
 ## In one sentence
 
 Processing turns 30-second snapshots of coded, mixed data into one clean, named record per train and alert, saving only real changes and never turning "unknown" into "on time".
+
+Next: how the agent is tested, in `docs/agent-testing.md`.
