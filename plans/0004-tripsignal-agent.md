@@ -192,6 +192,7 @@ You can also chat with it in Kibana.
 - First trial day, 20 December: saving the connector failed with only "HTTP 400: Bad Request". Kibana puts the reason in `message`; errors now show it.
 - The reason: Elastic refuses `hasAuth: false` unless `authType` is sent as null, although it was not sent at all. The key still goes in `secretHeaders`.
 - Elastic's agent-skills notes say an agent update must not include `name`. `up` now sends it only when creating an agent, so running `up` again works.
+- Proved: the `shared` setting works. The agents appear in Kibana for the signed-in user, under the agent dropdown in Agents.
 - First real check: everything passed except `plan_trip`, which completed but returned no routes. Its date and time defaulted to templates, and the tool sends "" when the agent leaves them out, which replaces the default anyway. The request now turns "" into Sydney's date and time. `departures` already worked.
 - More to prove on the first trial day: the connector's settings (`.http`, `secretHeaders`), the `shared` agent setting, `_execute`, the setup key working in Kibana, `feature_contextEngine.read`, the agent using its Context Engine index, and fuzzy `MATCH` in `find_stop`.
 

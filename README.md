@@ -77,7 +77,7 @@ Not needed until the trial starts. Until then, check that your data would load:
 
 `up` and `down` need an Elastic Cloud API key in `.env`, on a line starting `ELASTIC_CLOUD_API_KEY=`. `up` can be run again if it stops part way.
 
-You can also chat with the agent in Kibana, Elastic's web app; `up` prints the address. `ask` and `test` use AI tokens, which the trial covers up to its limit.
+You can also chat with the agent in Kibana, Elastic's web app; `up` prints the address. Open **Agents**, then use the agent dropdown to switch from Elastic's default agent to **TripSignal**. The two test agents only return the saved replies from the last test question, so do not chat with them. `ask` and `test` use AI tokens, which the trial covers up to its limit.
 
 Test questions use saved replies, so the right answers never change. The reports are in `data/agent/`, with each answer next to its model answer.
 
