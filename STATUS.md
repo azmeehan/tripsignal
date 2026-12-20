@@ -23,13 +23,14 @@ New to the project? Start with `docs/data-collection.md`, then `docs/data-proces
 
 ## Next, in order
 
-1. **Collect Monday's morning peak,** 21 December, 6:30 to 9:30 am. **Lid open, charger in:** `caffeinate -i` does not stop sleep when the lid closes. Three terminals: `caffeinate -i ./tripsignal run`, `./tripsignal process` and `./tripsignal probe --watch`. An afternoon run from 3:30 to 6:30 pm is optional. Stop the watcher first, then `run`, wait a minute, then `process`. Afterwards check `status --hours 4`: at least 99% of polls should succeed while it runs. Also check that at least 99% of Sydney Trains trips match the timetable (plan 0002).
+1. **Collect Monday's morning peak,** 21 December, 6:30 to 9:30 am. **Lid open, charger in:** `caffeinate -i` does not stop sleep when the lid closes. Three terminals: `caffeinate -i ./tripsignal run`, `./tripsignal process` and `./tripsignal probe --watch`. An afternoon run from 3:30 to 6:30 pm is optional. Optional fourth window, to send fresh data to Elastic hourly: `while true; do ./tripsignal load; sleep 3600; done`. Stop it first, then the watcher, then `run`, wait a minute, then `process`, then run `load` once more. Afterwards check `status --hours 4`: at least 99% of polls should succeed while it runs. Also check that at least 99% of Sydney Trains trips match the timetable (plan 0002).
 2. **Settle how cancelled trains appear in Trip Planner** (see below), and change the agent if they are not marked.
 3. **Run `test --only 1 4 20`** to measure tokens, then all 20, then all 20 with `--context`. Pass: 17 of 20, with nothing invented.
 4. **Ask five live questions** and check them with `compare`.
 
 ## Open questions
 
+- **Alerts in Elastic are only as fresh as the last `load`.** Live times come from Trip Planner, but alerts come only from our collector, so an unplanned closure is missed until the collector, processing and `load` have run. The spec's 3-minute target assumed streaming. For now: the daily demo routine in the README loads every 10 minutes during a demo. Later: move alert collection off the Mac, for example a scheduled cloud job.
 - **Does Trip Planner mark a train cancelled before it leaves?** Unknown. Looking up old trains proves nothing, because Trip Planner drops live data once they have gone. `probe --watch` catches one in time. Warning can be short: 140H on 19 December was marked 13 minutes before it was due. If Trip Planner does not mark them, the agent needs cancellations from our own collector, which means the Mac must be running during a demo. Look for a better way first.
 - **Scenario 4 assumes the answer is yes.** Its saved reply says CANCELLED, which we have not seen for real.
 - **Can Context Engine be switched on in a trial project?** `up` tries. If not, the agent uses `search_guide`. The user was asked to request access.

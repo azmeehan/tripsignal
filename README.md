@@ -83,6 +83,29 @@ Test questions use saved replies, so the right answers never change. The reports
 
 The agent's background knowledge is in `elastic/guide/`. `./tripsignal guide` rewrites the ten line guides from the latest timetable. `places.md`, `questions.md` and `limits.md` are written by hand.
 
+## Daily demo routine
+
+Live train times come from Transport for NSW when the agent is asked, so they need nothing from the Mac. **Alerts do:** Elastic only has the alerts our collector saw at the last `load`. The collector gets the full list of current alerts on its first poll, so starting about 20 minutes before a demo is enough.
+
+**Before (about 20 minutes ahead).** Lid open, charger in. Four Terminal windows, in this order:
+
+| Window | Command | Does |
+|---|---|---|
+| 1 | `caffeinate -i ./tripsignal run` | Collects alerts and live data, and the day's timetable if not yet fetched |
+| 2 | `./tripsignal process` | Turns them into clean records |
+| 3 | `./tripsignal probe --watch` | Optional: looks up any train cancelled before it leaves |
+| 4 | `while true; do ./tripsignal load; sleep 600; done` | Sends new data to Elastic every 10 minutes |
+
+When the first load in window 4 has finished, check `./tripsignal elastic` (project up, last load time) and `./tripsignal compare` (our departures agree with Trip Planner).
+
+**During.** Chat in Kibana: Agents, then **TripSignal** in the agent dropdown. Or use `./tripsignal ask "..."`, which also shows the tools used. Alerts will be about 10 minutes old at most, plus processing. Each question uses AI tokens.
+
+**After.** Stop window 4, then 3, then 1. Wait a minute, stop 2, then run `./tripsignal load` once more.
+
+**Once a day.** Check `./tripsignal elastic` for the project's age: the free trial lasts 14 days. Look in `data/probe/` for new `cancelled-*.json` files. Leaving windows 1 and 2 running all day, if the Mac can stay awake, gives the agent more history.
+
+**When finished with Elastic.** Run `./tripsignal down`. It asks you to type the project's name, and keeps all data on the Mac.
+
 ## Start at login (optional)
 
 ```bash
