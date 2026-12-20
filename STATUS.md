@@ -33,11 +33,12 @@ New to the project? Start with `docs/data-collection.md`, then `docs/data-proces
 - **Alerts in Elastic are only as fresh as the last `load`.** Live times come from Trip Planner, but alerts come only from our collector, so an unplanned closure is missed until the collector, processing and `load` have run. The spec's 3-minute target assumed streaming. For now: the daily demo routine in the README loads every 10 minutes during a demo. Later: move alert collection off the Mac, for example a scheduled cloud job.
 - **Does Trip Planner mark a train cancelled before it leaves?** Unknown. Looking up old trains proves nothing, because Trip Planner drops live data once they have gone. `probe --watch` catches one in time. Warning can be short: 140H on 19 December was marked 13 minutes before it was due. If Trip Planner does not mark them, the agent needs cancellations from our own collector, which means the Mac must be running during a demo. Look for a better way first.
 - **Scenario 4 assumes the answer is yes.** Its saved reply says CANCELLED, which we have not seen for real.
-- **Can Context Engine be switched on in a trial project?** `up` tries. If not, the agent uses `search_guide`. The user was asked to request access.
 - **May we publish TfNSW timetable and Trip Planner data?** The licence for those is unconfirmed. `tests/scenarios/` contains real replies, so keep any GitHub repo private until it is.
 - **Is `elastic/guide/places.md` right?** The user has not commented on it yet.
 
 ## Decided, and why
+
+- **Context Engine works in the trial project.** `up` turned it on by script on 20 December 2026: the agent "TripSignal test with Context Engine" exists, and `up` only creates it when Context Engine is on. So the live agent uses it, and `test --context` can run the comparison. Not yet proved: that answers actually draw on it.
 
 - **Live answers are fetched when asked,** from Trip Planner through Elastic Workflows. Alerts and history are loaded in batches. Streaming everything from the Mac is the fallback; it would cost several times more.
 - **Elastic cannot poll the live feeds itself:** they are protobuf, which needs decoding first. That is what the collector and processing are for.
