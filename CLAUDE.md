@@ -7,13 +7,14 @@ Sydney transport disruption agent. Sydney Trains and Metro only. Read `intent/`,
 - Run: `./tripsignal check | run | status | verify` (collector), `process | replay | show` (processing), `probe | compare` (checks against Trip Planner), `trace` (explain a train), `guide` (rewrite the line guides), `up | load | elastic | down` (Elastic), `ask | test` (the agent)
 
 ## Rules
-- A plan in `plans/` is approved before code is written. Record approvals as merges.
+- A plan in `plans/` is approved before code is written. Draft it on a branch and merge it with `--no-ff` once approved, so the merge records the approval.
+- Commit each change separately, with the tests passing. Say what changed and why.
+- Commits up to 19 December 2026 were reconstructed from packaged versions. Never rewrite history after that.
 - The code uses only the Python standard library (3.11+). Ask before adding a dependency.
 - Save raw responses unchanged, before interpreting them. Never delete data automatically.
 - Never print, log or commit the API key, and never put it in a URL. Do not read `.env`.
 - Store times in UTC. Convert to Australia/Sydney only for display and the daily timetable.
 - Run the tests before calling work done. Do not edit a test to make a fix pass.
-
 - `up` creates and `down` deletes a real, billable Elastic project. Never run either without being asked.
 - `ask` and `test` use paid AI tokens in the Elastic project. Never run them without being asked.
 - Everything the agent does is defined in `elastic/`. Change the files and run `up`; do not edit the agent in Kibana, because `up` overwrites it.
