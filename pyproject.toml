@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "pyyaml", "jinja2"]     # yaml and jinja2 check the Elastic workflows; protobuf is optional
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

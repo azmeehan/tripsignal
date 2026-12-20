@@ -106,9 +106,11 @@ The Mac can still sleep, which leaves gaps in the data.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install pytest
+.venv/bin/pip install pytest pyyaml jinja2
 .venv/bin/python -m pytest
 ```
+
+All 128 tests should run, with one skipped: it compares our feed reader with Google's `protobuf` library, which is optional. Without pyyaml and jinja2, the agent's workflow and scenario checks are skipped.
 
 ## Data credit
 
