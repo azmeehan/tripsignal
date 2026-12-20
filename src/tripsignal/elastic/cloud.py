@@ -12,6 +12,7 @@ API = "https://api.elastic-cloud.com"
 PROJECTS = "/api/v1/serverless/projects/elasticsearch"
 NAME = "tripsignal"
 READY_SECONDS, POLL_SECONDS = 900, 5
+LOGINS_IN_A_ROW = 3     # a new password can work on one server before the next
 
 LOADER = {"tripsignal": {"cluster": [], "indices": [
     {"names": ["transport-*"], "privileges": ["write", "view_index_metadata"]}]}}
@@ -93,16 +94,23 @@ def admin(cloud: Client, project: dict) -> Client:
 
 
 def wait_login(es: Client, say) -> None:
-    """New projects can refuse logins or connections for a little while."""
-    end = time.monotonic() + READY_SECONDS
-    while True:
+    """Wait until the new password works, several times in a row.
+
+    A reset password takes a while to work everywhere, and "/" answers without one, so ask something that needs it.
+    """
+    end, good, told = time.monotonic() + READY_SECONDS, 0, False
+    while good < LOGINS_IN_A_ROW:
         try:
-            es.send("GET", "/", retry=False)
-            return
+            es.send("GET", "/_security/_authenticate", retry=False)
+            good += 1
         except ElasticError as e:
+            good = 0
             if time.monotonic() > end or e.status not in (None, 401, 403, 404, *range(500, 600)):
                 raise
-            say("  waiting for Elasticsearch to accept connections...")
+            if not told:
+                say("  waiting for the new login to work everywhere...")
+                told = True
+        if good < LOGINS_IN_A_ROW:
             time.sleep(POLL_SECONDS)
 
 
