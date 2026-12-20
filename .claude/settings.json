@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/elastic/**)"
+    ],
+    "ask": [
+      "Bash(./tripsignal up *)",
+      "Bash(./tripsignal down *)",
+      "Bash(./tripsignal load)",
+      "Bash(./tripsignal ask *)",
+      "Bash(./tripsignal test *)",
+      "Bash(git push *)"
+    ]
+  }
+}

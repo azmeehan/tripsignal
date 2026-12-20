@@ -2,13 +2,15 @@
 
 Sydney transport disruption agent. Sydney Trains and Metro only. Read `intent/`, `specs/` and `plans/` before changing behaviour.
 
+@STATUS.md
+
 ## Commands
 - Test: `python3 -m pytest` (needs pytest)
 - Run: `./tripsignal check | run | status | verify` (collector), `process | replay | show` (processing), `probe | compare` (checks against Trip Planner), `trace` (explain a train), `guide` (rewrite the line guides), `up | load | elastic | down` (Elastic), `ask | test` (the agent)
 
 ## Rules
 - A plan in `plans/` is approved before code is written. Draft it on a branch and merge it with `--no-ff` once approved, so the merge records the approval.
-- Commit each change separately, with the tests passing. Say what changed and why.
+- Commit each change separately, with the tests passing. Say what changed and why, and update `STATUS.md` when it changes what is next.
 - Commits up to 19 December 2026 were reconstructed from packaged versions. Never rewrite history after that.
 - The code uses only the Python standard library (3.11+). Ask before adding a dependency.
 - Save raw responses unchanged, before interpreting them. Never delete data automatically.

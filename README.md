@@ -2,7 +2,7 @@
 
 An agent that explains how current disruptions affect a Sydney Trains or Metro trip.
 
-**Status:** the collector and feed processing are built. The agent is not built yet.
+**Status:** built, but not yet run against real Elastic. See `STATUS.md` for what is next.
 
 ## Set up (macOS)
 
