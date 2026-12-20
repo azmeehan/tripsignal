@@ -287,6 +287,21 @@ def test_trip_seen_before_its_timetable_gets_its_times(tmp_path):
     assert [d["unmatched"] for d in read(e, "transport-feed-status") if d["feed"] == "trains-trip-updates"] == [1, 0]
 
 
+def test_trip_from_the_previous_timetable_still_matches(tmp_path):
+    """19 December 2026: the new timetable dropped version 666, but the live feed sent its trips all afternoon."""
+    w = World(tmp_path)
+    w.save("trains-timetable", DAY - timedelta(days=1), bundle("SydneyTrains", "R1", "T1", "old-"))
+    w.save("trains-timetable", DAY - timedelta(hours=1), bundle("SydneyTrains", "R1", "T1", "t-"))
+    w.save("trains-trip-updates", DAY, message(DAY, trip("old-day", stops=stop("A1", 120) + stop("B1", 120) + stop("C1", 120)),
+                                                   trip("old-gone", rel=3, day="20261218")))
+    e = w.engine()
+    e.catch_up()
+    late, cancelled = sorted(read(e, "transport-trips"), key=lambda d: d["trip_id"])
+    assert late["in_timetable"] and late["stops"][0]["depart_due"] == "2026-12-17T23:00:00Z" and late["delay_seconds"] == 120
+    assert cancelled["status"] == "cancelled" and [s["station"] for s in cancelled["stops"]] == ["Alpha", "Bravo", "Charlie"]
+    assert read(e, "transport-feed-status")[-1]["unmatched"] == 0
+
+
 def test_stored_train_is_withdrawn_when_it_takes_no_passengers(tmp_path):
     w, t = World(tmp_path), int(DAY.timestamp())
     w.save("trains-timetable", DAY - timedelta(days=1), bundle("SydneyTrains", "R1", "T1", "old-"))
