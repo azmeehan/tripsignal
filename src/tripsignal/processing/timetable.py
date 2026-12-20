@@ -174,12 +174,14 @@ class Timetables:
         self.data, self.lines, self.say = data, lines, say
         self.open: dict[Path, Timetable] = {}
 
-    def at(self, feed: str, stamp: str) -> Timetable | None:
+    def at(self, feed: str, stamp: str, back: int = 0) -> Timetable | None:
+        """The bundle current at `stamp`, or with back=1 the one before it."""
         bundles = sorted((self.data / "raw" / feed).glob("*/*.zip"), key=lambda p: p.name)
-        if not bundles:
-            return None
         # The first polls can arrive just before the first bundle has finished downloading.
-        bundle = ([b for b in bundles if b.stem <= stamp] or bundles[:1])[-1]
+        current = max(0, sum(b.stem <= stamp for b in bundles) - 1)
+        if not bundles or current - back < 0:
+            return None
+        bundle = bundles[current - back]
         path = self.data / "timetable" / f"{feed}-{bundle.stem}-v{VERSION}.sqlite"
         if path not in self.open:
             if not path.exists():

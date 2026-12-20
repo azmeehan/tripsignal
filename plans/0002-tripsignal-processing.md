@@ -117,6 +117,7 @@ Still no third-party packages.
 - Trains that drop stations or end early are now marked. The feed only leaves the stations out, and it happened on 5 of about 1,070 trips in the two samples. With this, all 591 sampled departures on Saturday afternoon are accounted for.
 - Tests use a small made-up railway, not real extracts, until the timetable licence is confirmed.
 - Each day's timetables become about 80 MB of local lookup files in `data/timetable/`. They can be deleted at any time and are rebuilt when needed.
+- Found on 20 December: only 74% of Sydney Trains trips matched the timetable on Saturday afternoon. The timetable fetched at 1:10 pm dropped Friday's trips (version 666), but the live feed went on listing about 50 of Friday's after-midnight trains, with no live times, all afternoon. They were never stored, so no history was affected. Trips missing from the newest timetable are now looked up in the one before it; these are then recognised as Friday's and skipped. Replaying Saturday afternoon: 99.92% matched. The same lookup also keeps a still-running train's times if its version is dropped. Clean data format 5, so existing clean data is rebuilt.
 
 ## Not in this plan
 
