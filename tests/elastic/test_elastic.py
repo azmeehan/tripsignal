@@ -68,11 +68,13 @@ class Elastic(ThreadingHTTPServer):
         if method == "GET":
             return (200, self.saved[path]) if path in self.saved else (404, {"message": "not found"})
         assert (method == "PUT") == (path in self.saved), f"{method} {path}"
+        if method == "PUT" and path.startswith("/api/agent_builder/agents/") and "name" in body:
+            return 400, {"statusCode": 400, "error": "Bad Request", "message": "[request body.name]: definition for this key is missing"}  # per Elastic's agent-skills notes
         fields = {"actions": {"name", "config", "secrets"}, "workflows": {"yaml"},
                   "tools": {"description", "tags", "configuration"},
-                  "agents": {"name", "description", "labels", "configuration"}}[
+                  "agents": {"description", "labels", "configuration"}}[
                       path.split("/")[3 if path.startswith("/api/agent_builder") else 2]]
-        extra = {"actions": {"connector_type_id"}, "tools": {"type"}, "agents": {"access_control"}}
+        extra = {"actions": {"connector_type_id"}, "tools": {"type"}, "agents": {"name", "access_control"}}
         kind = path.split("/")[3 if path.startswith("/api/agent_builder") else 2]
         assert set(body) == fields | (extra.get(kind, set()) if method == "POST" else set()), path
         if kind == "actions" and body["config"].get("hasAuth", True) is False and body["config"].get("authType", "basic") is not None:
