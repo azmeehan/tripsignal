@@ -25,6 +25,7 @@ class Elastic(ThreadingHTTPServer):
         self.projects, self.indices, self.docs, self.keys, self.calls = {}, {}, {}, {}, []
         self.fail, self.lock, self.phases = [], threading.Lock(), ["initializing", "initialized"]
         self.saved, self.context, self.reply = {}, True, None
+        self.open_root, self.slow_login = False, 0     # see test_up_waits_until_the_new_password_works
         super().__init__(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server_port}"
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -108,13 +109,20 @@ class Elastic(ThreadingHTTPServer):
         return 200, self.projects[pid]
 
     def search(self, method, path, auth, body):
+        if path == "/" and self.open_root:
+            return 200, {}
         admin = auth == "Basic " + base64.b64encode(f"admin:{PASSWORD}".encode()).decode()
+        if admin and self.slow_login:
+            self.slow_login -= 1
+            return 401, {"error": {"reason": "unable to authenticate user [admin]"}}
         rights = {"all"} if admin else self.keys.get(auth)
         if rights is None:
             return 401, {"error": {"reason": "bad login"}}
         allowed = lambda right: bool(rights & {"all", right})  # noqa: E731
         if path == "/":
             return 200, {}
+        if path == "/_security/_authenticate":
+            return 200, {"username": "admin"}
         if path == "/_security/api_key":
             token = f"key-{len(self.keys)}"
             if body["role_descriptors"]:
@@ -246,6 +254,13 @@ def test_up_loads_the_latest_version_and_passes_its_checks(elastic, root, go):
     path = root / "data/elastic/project.json"
     assert stat.S_IMODE(path.stat().st_mode) == 0o600 and PASSWORD not in path.read_text()
     assert PASSWORD not in "".join(p.read_text() for p in (root / "data").rglob("*") if p.is_file())
+
+
+def test_up_waits_until_the_new_password_works(elastic, root, go):
+    """20 December 2026: real Elastic answered "/" at once, then refused the new admin password, twice."""
+    elastic.open_root, elastic.slow_login = True, 3
+    code, out = go("up", answers=["yes"])
+    assert code == 0 and "Everything works." in out
 
 
 def test_up_needs_a_yes(elastic, go):
