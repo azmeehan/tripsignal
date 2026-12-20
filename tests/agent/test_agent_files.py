@@ -49,6 +49,17 @@ def test_a_failed_request_never_looks_like_good_news(flow, data):
     assert "Live status is unknown" in reply(flow, data)
 
 
+@pytest.mark.parametrize("given,date,time", [({}, "20261219", "1327"), ({"date": "20261224", "time": "0815"}, "20261224", "0815")])
+def test_plan_trip_asks_for_now_when_no_time_is_given(given, date, time):
+    """20 December 2026: plan_trip returned no routes on real Elastic. The tool sends "" for a date it leaves out,
+    which replaces any default on the workflow's input, so the request itself must turn "" into today and now."""
+    flow, inputs = FLOWS["plan_trip"], {"date": "", "time": ""} | given
+    assert all("{{" not in str(i.get("default", "")) for i in flow["triggers"][0]["inputs"])
+    query = flow["steps"][0]["with"]["query"]
+    asked = {k: render(query[k], inputs=inputs, now="2026-12-19T02:27:30Z") for k in ("itdDate", "itdTime")}
+    assert asked == {"itdDate": date, "itdTime": time}
+
+
 def test_plan_trip_reply():
     def end(name, kind, due, live):
         return {"disassembledName": name, f"{kind}TimePlanned": due, f"{kind}TimeEstimated": live}
