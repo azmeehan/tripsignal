@@ -190,6 +190,7 @@ You can also chat with it in Kibana.
 - The agent cannot call Elastic's general APIs: built-in capabilities are off, and its key is read-only.
 - A test question replaces the saved replies of the one before, so the agent cannot see other questions' answers. It sees all of a question's saved replies for a tool, whatever it asks for.
 - First trial day, 20 December: saving the connector failed with only "HTTP 400: Bad Request". Kibana puts the reason in `message`; errors now show it.
+- The reason: Elastic refuses `hasAuth: false` unless `authType` is sent as null, although it was not sent at all. The key still goes in `secretHeaders`.
 - More to prove on the first trial day: the connector's settings (`.http`, `secretHeaders`), the `shared` agent setting, `_execute`, the setup key working in Kibana, `feature_contextEngine.read`, the agent using its Context Engine index, and fuzzy `MATCH` in `find_stop`.
 
 ## Decision

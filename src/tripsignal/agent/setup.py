@@ -94,7 +94,7 @@ def _save(kibana: Client, path: str, body: dict, create: dict, at_id: bool = Fal
 
 def _connector(cfg: Config, kibana: Client) -> None:
     key = read_key(cfg.root)
-    body = {"name": "TripSignal: Transport for NSW", "config": {"url": f"{cfg.base_url}/v1/tp", "hasAuth": False},
+    body = {"name": "TripSignal: Transport for NSW", "config": {"url": f"{cfg.base_url}/v1/tp", "hasAuth": False, "authType": None},
             "secrets": {"secretHeaders": {"Authorization": f"apikey {key}"}}}
     try:
         _save(kibana, f"/api/actions/connector/{CONNECTOR}", body, {"connector_type_id": ".http"}, at_id=True)
