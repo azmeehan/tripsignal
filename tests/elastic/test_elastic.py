@@ -33,7 +33,8 @@ class Elastic(ThreadingHTTPServer):
     def answer(self, method, path, auth, body):
         self.calls.append((method, path))
         if self.fail and re.search(self.fail[0][0], f"{method} {path}"):
-            return self.fail.pop(0)[1], {"error": {"reason": "asked to fail"}}
+            _, status, *reply = self.fail.pop(0)
+            return status, reply[0] if reply else {"error": {"reason": "asked to fail"}}
         if path.startswith("/api/v1/serverless"):
             return self.cloud(method, path, auth, body) if auth == f"ApiKey {CLOUD_KEY}" else (401, {})
         if path.startswith(("/api/", "/internal/")):
@@ -261,6 +262,13 @@ def test_up_waits_until_the_new_password_works(elastic, root, go):
     elastic.open_root, elastic.slow_login = True, 3
     code, out = go("up", answers=["yes"])
     assert code == 0 and "Everything works." in out
+
+
+def test_kibana_errors_show_their_reason(elastic, root, go):
+    """20 December 2026: saving the connector failed with only "HTTP 400: HTTP 400: Bad Request"."""
+    elastic.fail = [("POST /api/actions", 400, {"statusCode": 400, "error": "Bad Request", "message": "[config.url]: not allowed"})]
+    code, out = go("up", answers=["yes"])
+    assert code == 1 and "HTTP 400: [config.url]: not allowed" in out and out.count("HTTP 400") == 1
 
 
 def test_up_needs_a_yes(elastic, go):
